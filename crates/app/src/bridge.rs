@@ -30,8 +30,8 @@ pub struct Snapshot {
 #[serde(rename_all = "camelCase")]
 pub struct DeviceView {
     pub name: String,
-    /// File name under `/devices/`, if the model has a product image.
-    pub image: Option<&'static str>,
+    /// File name under `/devices/`: the model's own picture, else one of the same shape.
+    pub image: &'static str,
     pub verified: bool,
     pub earbuds: bool,
     pub battery: BatteryView,
@@ -226,7 +226,7 @@ fn device_view(d: &Connected) -> DeviceView {
         s.battery.is_earbuds() || profile.map_or_else(|| profile::guess_form_factor(name), |p| p.form_factor) == FormFactor::Earbuds;
     DeviceView {
         name: name.to_owned(),
-        image: profile.map(|p| p.image),
+        image: profile.map_or(if earbuds { "wf-c700n.png" } else { "wh-1000xm5.png" }, |p| p.image),
         verified: profile.is_some_and(|p| p.verified),
         earbuds,
         battery: BatteryView {
@@ -319,7 +319,8 @@ pub fn apply(action: Action, settings: &mut Settings) -> Result<Effects, BadActi
     Ok(match action {
         Action::SoundMode { mode } => change(Change::SoundMode(match mode {
             SoundModeView::NoiseCancelling => SoundMode::NoiseCancelling,
-            SoundModeView::Ambient { level, voice } => SoundMode::Ambient { level: level.clamp(1, 20), voice },
+            // The protocol clamps per Protocol Version (v1 allows 0).
+            SoundModeView::Ambient { level, voice } => SoundMode::Ambient { level: level.min(20), voice },
             SoundModeView::Off => SoundMode::Off,
         })),
         Action::EqPreset { preset } => change(Change::EqPreset(lookup(&PRESETS, &preset)?)),
@@ -442,12 +443,12 @@ mod tests {
     }
 
     #[test]
-    fn an_unknown_model_is_unverified_and_has_no_image() {
+    fn an_unknown_model_is_unverified_and_borrows_a_picture_of_its_shape() {
         let mut sh = shared();
         sh.device = Some(Connected { name: "WH-9999".into(), profile: None, state: DeviceState::new("WH-9999", ProtocolVersion::V1) });
         let v = serde_json::to_value(snapshot(&sh, &Settings::default())).unwrap();
         assert_eq!(v["device"]["verified"], false);
-        assert_eq!(v["device"]["image"], serde_json::Value::Null);
+        assert_eq!(v["device"]["image"], "wh-1000xm5.png");
         assert_eq!(v["device"]["earbuds"], false);
         assert_eq!(v["device"]["protocol"], "v1");
     }
@@ -477,6 +478,9 @@ mod tests {
         let mut s = Settings::default();
         let fx = apply(action(json!({"type": "soundMode", "mode": {"kind": "ambient", "level": 30, "voice": false}})), &mut s);
         assert_eq!(fx.unwrap().cmd, Some(Cmd::Change(Change::SoundMode(SoundMode::Ambient { level: 20, voice: false }))));
+        // Older (v1) models go down to 0.
+        let fx = apply(action(json!({"type": "soundMode", "mode": {"kind": "ambient", "level": 0, "voice": true}})), &mut s);
+        assert_eq!(fx.unwrap().cmd, Some(Cmd::Change(Change::SoundMode(SoundMode::Ambient { level: 0, voice: true }))));
 
         let fx = apply(action(json!({"type": "eqPreset", "preset": "trebleBoost"})), &mut s).unwrap();
         assert_eq!(fx.cmd, Some(Cmd::Change(Change::EqPreset(EqPreset::TrebleBoost))));

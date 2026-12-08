@@ -22,7 +22,6 @@ export function SettingsPage({ onWelcome }: { onWelcome(): void }) {
     ["closeToTray", t.close_to_tray],
     ["autoConnect", t.auto_connect],
     ["lowBatteryAlert", t.low_battery],
-    ["sendModelOnError", t.send_model],
   ];
 
   return (

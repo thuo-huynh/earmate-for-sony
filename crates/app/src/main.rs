@@ -54,7 +54,13 @@ fn state(app: State<'_, App>) -> Result<Snapshot, String> {
 }
 
 #[tauri::command]
-fn act(action: Action, app: State<'_, App>, handle: AppHandle) -> Result<(), String> {
+fn act(action: Action, handle: AppHandle) -> Result<(), String> {
+    apply(&handle, action)
+}
+
+/// Carries out an [`Action`] from the window or the tray.
+pub fn apply(handle: &AppHandle, action: Action) -> Result<(), String> {
+    let app = handle.state::<App>();
     let effects = {
         let mut settings = app.settings.lock().unwrap();
         let fx = bridge::apply(action, &mut settings).map_err(|e| e.to_string())?;
@@ -76,9 +82,9 @@ fn act(action: Action, app: State<'_, App>, handle: AppHandle) -> Result<(), Str
         platform::open_uri(uri);
     }
     if let Some(lang) = effects.language {
-        tray::set_language(&handle, lang);
+        tray::set_language(handle, lang);
     }
-    publish(&handle);
+    publish(handle);
     Ok(())
 }
 

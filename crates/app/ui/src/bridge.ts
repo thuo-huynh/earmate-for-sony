@@ -15,7 +15,7 @@ export type Bands = [number, number, number, number, number, number];
 
 export type Device = {
   name: string;
-  image: string | null;
+  image: string;
   verified: boolean;
   earbuds: boolean;
   battery: { single: Level | null; left: Level | null; right: Level | null; case: Level | null };

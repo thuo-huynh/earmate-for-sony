@@ -9,7 +9,7 @@ use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 
-use crate::bridge::{Snapshot, SoundModeView};
+use crate::bridge::{Action, MeetingView, Snapshot, SoundModeView};
 use crate::{i18n, worker::Cmd, App, TITLE};
 
 const TRAY: &str = "main";
@@ -71,11 +71,10 @@ fn on_menu(handle: &AppHandle, id: &str) {
         "open" => return crate::show_window(handle),
         "quit" => return crate::quit(handle),
         "meeting" => {
-            let mut s = app.settings.lock().unwrap();
-            s.meeting.enabled = !s.meeting.enabled;
-            let _ = s.save(&app.settings_path);
-            drop(s);
-            return crate::publish(handle);
+            let Some(s) = app.snapshot() else { return };
+            let meeting = MeetingView { enabled: !s.settings.meeting.enabled, ..s.settings.meeting };
+            let _ = crate::apply(handle, Action::Meeting { meeting });
+            return;
         }
         "nc" => SoundMode::NoiseCancelling,
         "off" => SoundMode::Off,

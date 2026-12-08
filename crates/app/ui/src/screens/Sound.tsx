@@ -31,6 +31,8 @@ function Equalizer({ device }: { device: Device }) {
   const bands = draft ?? eq.bands;
   const names = t.band_names.split("|");
   const c = bands ? curve(bands, 600, HEIGHT) : null;
+  // As on the headphones' own app, the bands move only in your own curve ("Mine").
+  const editable = eq.preset === "manual";
 
   return (
     <Card className="flex flex-col gap-3.5 rounded-[20px] px-[22px] py-5">
@@ -73,6 +75,7 @@ function Equalizer({ device }: { device: Device }) {
             {/* Each dot is a slider: drag it, or focus it and use the arrow keys. */}
             {bands.map((v, i) => (
               <S.Root
+                disabled={!editable}
                 key={i}
                 orientation="vertical"
                 min={-10}
@@ -96,7 +99,7 @@ function Equalizer({ device }: { device: Device }) {
                 <S.Track className="relative w-full grow"><S.Range className="absolute" /></S.Track>
                 <S.Thumb
                   aria-label={names[i]}
-                  className="block h-3.5 w-3.5 cursor-grab rounded-full border-[2.5px] border-accent-text bg-bg active:cursor-grabbing"
+                  className="block h-3.5 w-3.5 rounded-full border-[2.5px] border-accent-text bg-bg data-[disabled]:border-muted [&:not([data-disabled])]:cursor-grab"
                 />
               </S.Root>
             ))}

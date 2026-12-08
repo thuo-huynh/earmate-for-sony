@@ -36,14 +36,21 @@ test("the Sound page changes the equalizer preset", async () => {
   await userEvent.click(await screen.findByRole("link", { name: "Sound" }));
   const presets = await screen.findByRole("radiogroup", { name: "Sound tone" });
   expect(within(presets).getByRole("radio", { name: "Bright" })).toHaveAttribute("aria-checked", "true");
+  expect(screen.getByRole("slider", { name: "Low" })).toHaveAttribute("data-disabled");
   await userEvent.click(within(presets).getByRole("radio", { name: "Bass boost" }));
   expect(backend.actions).toContainEqual({ type: "eqPreset", preset: "bassBoost" });
+  // Your own curve ("Mine") can be shaped band by band with the keyboard.
+  await userEvent.click(within(presets).getByRole("radio", { name: "Mine" }));
+  screen.getByRole("slider", { name: "Low" }).focus();
+  await userEvent.keyboard("{ArrowUp}");
+  expect(backend.actions.at(-1)).toEqual({ type: "eqBands", bands: [-1, 1, 1, 2, 4, 5] });
 });
 
-test("without headphones it explains what to do and can retry", async () => {
-  const s = { ...demoSnapshot(), status: "notFound" as const, device: null };
+test("without headphones it explains what to do, shows the last error and can retry", async () => {
+  const s = { ...demoSnapshot(), status: "notFound" as const, device: null, lastError: "Bluetooth is off" };
   const backend = start(s);
   expect(await screen.findByRole("heading", { name: "Can't find your headphones" })).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Bluetooth is off");
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(backend.actions).toContainEqual({ type: "retry" });
 });

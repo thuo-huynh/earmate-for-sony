@@ -102,7 +102,7 @@ function SoundModes({ device }: { device: Device }) {
               <span className="text-xs text-muted">{t.less}</span>
               <Slider
                 label={t.ambient}
-                min={1}
+                min={device.protocol === "v1" ? 0 : 1}
                 max={20}
                 step={1}
                 value={[draft ?? mode.level]}

@@ -28,6 +28,7 @@ export function NoDevice({ choosing }: { choosing?: boolean }) {
             )}
           </div>
         </div>
+        {s.lastError && <p role="status" className="text-[13px] text-warn">{s.lastError}</p>}
         {!choosing && (
           <ol className="flex flex-col gap-2.5">
             {steps.map((text, i) => (

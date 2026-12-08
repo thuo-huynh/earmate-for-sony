@@ -2,7 +2,6 @@
 import type { Device, Level } from "../bridge";
 import { useT } from "../lib/i18n";
 import { cn } from "../lib/cn";
-import { Headphones } from "./icons";
 
 export function DevicePicture({ device, size = 196 }: { device: Device; size?: number }) {
   return (
@@ -10,11 +9,7 @@ export function DevicePicture({ device, size = 196 }: { device: Device; size?: n
       className="flex shrink-0 items-center justify-center rounded-full border border-line-2 bg-card-2"
       style={{ width: size, height: size }}
     >
-      {device.image ? (
-        <img src={`/devices/${device.image}`} alt={device.name} style={{ width: size * 0.86 }} draggable={false} />
-      ) : (
-        <Headphones width={size * 0.4} height={size * 0.4} className="text-muted" aria-label={device.name} />
-      )}
+      <img src={`/devices/${device.image}`} alt={device.name} style={{ width: size * 0.86 }} draggable={false} />
     </div>
   );
 }
