@@ -1,188 +1,165 @@
-<div align="center">
+<p align="center">
+  <img src="docs/banner.svg" alt="Earmate for Sony" width="100%">
+</p>
 
-<img src="docs/banner.svg" alt="Earmate for Sony" width="100%">
+<h3 align="center">Your Sony headphones, set up from your PC.<br/>Your music, still loud when the meeting starts.</h3>
 
-<br/>
+<p align="center">
+  <a href="https://github.com/thuo-huynh/earmate-for-sony/releases"><b>Download for Windows</b></a> ·
+  <a href="#-in-tiếng-việt">Tiếng Việt</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#questions">Questions</a>
+</p>
 
-**An unofficial, open-source Windows app for Sony headphones: noise cancelling, ambient sound, EQ, battery, and a Meeting Mode that keeps your music loud during calls.**
+<p align="center">
+  <a href="https://github.com/thuo-huynh/earmate-for-sony/actions/workflows/release.yml"><img src="https://github.com/thuo-huynh/earmate-for-sony/actions/workflows/release.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/thuo-huynh/earmate-for-sony/releases"><img src="https://img.shields.io/github/v/release/thuo-huynh/earmate-for-sony?include_prereleases&label=version&color=4a5bd9" alt="Version"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-4a5bd9" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/free-open%20source-7b8cff" alt="Free and open source">
+</p>
 
-<br/>
-
-[![Build](https://github.com/thuo-huynh/earmate-for-sony/actions/workflows/release.yml/badge.svg)](https://github.com/thuo-huynh/earmate-for-sony/actions/workflows/release.yml)
-[![Release](https://img.shields.io/github/v/release/thuo-huynh/earmate-for-sony?include_prereleases&sort=semver)](https://github.com/thuo-huynh/earmate-for-sony/releases)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
-![Rust](https://img.shields.io/badge/made%20with-Rust-orange?logo=rust)
-
-<br/>
-
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%20(test%20build)-0078D6?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/thuo-huynh/earmate-for-sony/releases)
-
-<br/>
-
-**[Features](#-features)** · **[Download](#-download)** · **[Meeting Mode](#-meeting-mode)** · **[Supported headphones](#-supported-headphones)** · **[How it works](#-how-it-works)** · **[Build](#-build-from-source)**
-
-<br/>
-
-<img src="docs/screenshots/themes.png" width="100%" alt="Earmate for Sony in dark and light themes">
-
-<sub>Follows your Windows theme: <b>dark</b> and <b>light</b>, in <b>English</b> and <b>Tiếng Việt</b>.</sub>
-
-</div>
+<p align="center">
+  <img src="docs/screenshots/themes.png" width="100%" alt="Earmate in dark and light">
+</p>
 
 ---
 
-## Why
+## The meeting problem
 
-Sony keeps headphone settings inside its phone-only *Sound Connect* app. If you spend your day on a
-Windows laptop, you can't change noise cancelling or the EQ without picking up your phone.
+You put on your WF-C710N, start a playlist, and join a 9 AM call. The moment the meeting app opens
+the mic, the music drops to a whisper and sounds like it is coming through a phone. When the call
+ends, you still have to grab your phone to switch noise cancelling on or off.
 
-There is a second annoyance too. When Zoom, Teams or Meet opens the mic, Windows turns your music
-down and Bluetooth switches the headphones into a low-quality "call" mode. Music becomes quiet and
-muffled until the meeting ends. Earmate fixes both.
-
-## ✨ Features
-
-- 🎚️ **Sound mode**: Noise Cancelling · Ambient Sound (20 levels) · Off
-- 🗣️ **Focus on Voice** in Ambient Sound
-- 🎛️ **Equalizer**: presets *and* your own **Clear Bass + 5 bands**, with a live curve
-- ✨ **DSEE** to make compressed music richer
-- 🔋 **Battery** for each earbud and the case, with a **low-battery alert**
-- 🧩 **Extras only when your model has them**: Speak-to-Chat · Adaptive Volume · Auto Power Off
-- 🎧 **Codec & firmware** readout
-- 📞 **Meeting Mode**: music stays loud and clear during online meetings ([details](#-meeting-mode))
-- 🖼️ **Your headphones' official Sony product image**
-- 🔄 **Live sync**: changes made with the buttons on the headphones show up in the app
-- 🔌 **Auto-connect** to the headphones you used last
-- 🍫 **Tray icon** with quick sound mode and Meeting Mode toggles, and **start with Windows**
-- 🧬 **Both protocol generations** (v1 and v2), detected automatically
-- 🙂 **Easy for everyone**: plain-language labels, On/Off words next to every switch, a 3-step welcome, keyboard and Narrator support
-
-<details>
-<summary><b>📸 More screenshots</b></summary>
-<br/>
-
-| More settings | Meeting Mode |
-| :---: | :---: |
-| <img src="docs/screenshots/more-settings.png" width="420" alt="Equalizer and other settings"> | <img src="docs/screenshots/meeting-mode.png" width="420" alt="Meeting Mode settings"> |
-
-| Welcome | Tiếng Việt |
-| :---: | :---: |
-| <img src="docs/screenshots/welcome.png" width="420" alt="First-run welcome"> | <img src="docs/screenshots/home-vietnamese.png" width="420" alt="Vietnamese interface"> |
-
-<sub>Captured from the app's demo mode with a simulated WF-C710N.</sub>
-</details>
-
-## 📥 Download
+Earmate started from that exact morning. It does two things:
 
 <table>
-<tr><th>Platform</th><th>Get it</th><th>Notes</th></tr>
 <tr>
-<td><b>Windows 10 / 11</b></td>
-<td>
+<td width="50%" valign="top">
 
-[**Download test build (.zip)**](https://github.com/thuo-huynh/earmate-for-sony/releases)
+### 🎧 Sets up your headphones
+
+Everything you would normally do in Sony's phone app, on your PC: how you want to hear the world,
+how your music sounds, battery, and the small extras your model supports.
 
 </td>
-<td>🧪 Pre-release, testers wanted</td>
-</tr>
-<tr>
-<td><b>Microsoft Store</b></td>
-<td>Coming soon</td>
-<td>Free</td>
+<td width="50%" valign="top">
+
+### 📞 Protects your music in meetings
+
+**Meeting Mode** notices when Zoom, Teams, Meet or any app starts using a mic. It stops Windows
+from turning your music down, and puts everything back when the call ends.
+
+</td>
 </tr>
 </table>
 
-> 💡 **Pair your headphones in Windows Bluetooth settings first**, then open Earmate. It finds them by itself.
+## What you can do
+
+| | |
+|---|---|
+| **Choose how you listen** | Block noise, hear your surroundings (20 levels, with focus on voices), or turn it all off. |
+| **Shape the sound** | Pick a preset like *Bass boost* or *Vocal*, or draw your own with Clear Bass and 5 bands. |
+| **See your battery** | Left, right and the case, with a reminder before they run out. |
+| **Fine-tune** | DSEE, Speak-to-Chat, adaptive volume and auto power off, shown only if your model has them. |
+| **Stay in the flow** | A tray icon for quick switches, start with Windows, auto-connect to your headphones. |
+| **Feel at home** | English and Tiếng Việt, light and dark, words next to every switch, works with the keyboard and Narrator. |
+
+<p align="center">
+  <img src="docs/screenshots/meeting-mode.png" width="49%" alt="Meeting Mode settings">
+  <img src="docs/screenshots/more-settings.png" width="49%" alt="Equalizer and more settings">
+</p>
+
+### How Meeting Mode works
+
+1. **It waits.** Nothing changes until an app starts using a mic.
+2. **It keeps your music loud.** Windows normally lowers other sounds by 80% during calls; Meeting Mode switches that off.
+3. **It can keep your music in stereo.** Choose another mic (your laptop's, for example) for meetings, so your headphones don't drop into the low-quality call mode.
+4. **It cleans up.** When the call ends, every setting goes back exactly as it was, even if the app was closed in the middle.
+
+Meeting Mode only changes Windows settings. It never touches your headphones.
+
+## Quick start
+
+1. **Pair** your headphones in Windows: *Settings → Bluetooth & devices → Add device*.
+2. **Download** the latest zip from [Releases](https://github.com/thuo-huynh/earmate-for-sony/releases), unzip it and open `Earmate.exe`.
+3. **Follow the 3-step welcome.** Earmate finds your headphones and asks if you want Meeting Mode.
+
+> Test builds are not signed yet. If Windows shows "Windows protected your PC", click **More info → Run anyway**. A signed Microsoft Store version is on the way.
+
+## Which headphones?
+
+Earmate is built and tuned on the **WF-C710N**. Other Sony headphones that speak the same language
+should work too, and the app labels them *not tested yet* until someone confirms:
+
+- **Earbuds**: WF-C700N, WF-1000XM4, WF-1000XM5, LinkBuds S
+- **Over-ear**: WH-1000XM2 to XM6, WH-CH520, WH-CH720N, WH-XB900N, WH-XB910N, MDR-XB950BT
+
+Tried it with yours? [Open an issue](https://github.com/thuo-huynh/earmate-for-sony/issues) and tell us what worked.
+
+## Questions
 
 <details>
-<summary><b>"Windows protected your PC" warning</b></summary>
-
-Test builds are not signed yet, so SmartScreen may warn you the first time. Click **More info**,
-then **Run anyway**. The Microsoft Store version will be signed by Microsoft.
+<summary><b>Does it update my headphones' firmware?</b></summary>
+<br/>
+No. Earmate never changes firmware, so it can't break your headphones.
 </details>
 
-## 📞 Meeting Mode
+<details>
+<summary><b>Does it send my data anywhere?</b></summary>
+<br/>
+No. Earmate talks only to your headphones and Windows. There are no accounts, ads or tracking.
+</details>
 
-During online meetings Windows lowers other sounds by 80% ("ducking"), and using the headphones'
-mic forces Bluetooth into a mono call profile. Meeting Mode:
+<details>
+<summary><b>My music still gets quieter in meetings.</b></summary>
+<br/>
+Check that Meeting Mode is on. If it still happens, open <i>Sound settings</i> from the Meeting Mode
+screen and set "When Windows detects communications activity" to <b>Do nothing</b>.
+</details>
 
-1. **Turns on by itself** when any app starts using a mic (Zoom, Teams, Meet, Discord…).
-2. **Stops Windows from lowering your music** while the meeting runs.
-3. Can **use another mic** (for example your laptop's) for meetings, so the headphones stay in stereo.
-4. **Puts everything back** the way it was when the meeting ends, even after a crash.
+<details>
+<summary><b>Mac or Linux?</b></summary>
+<br/>
+Earmate is Windows-only for now.
+</details>
 
-It only changes Windows settings, never the headphones.
+## 🇻🇳 Tiếng Việt
 
-## 🎧 Supported headphones
+**Earmate for Sony** là app miễn phí giúp bạn chỉnh tai nghe Sony ngay trên máy tính Windows, không
+cần mở điện thoại: chọn chống ồn hay nghe xung quanh, chỉnh EQ, xem pin từng bên tai và hộp sạc.
 
-| Status | Devices |
-|--------|---------|
-| ✅ **Main target** | WF-C710N |
-| 🟢 **Expected** (v2 protocol) | WF-C700N, WF-1000XM4, WF-1000XM5, LinkBuds S, WH-1000XM5, WH-1000XM6, WH-CH720N, WH-CH520, WH-XB910N |
-| 🔵 **Legacy** (v1 protocol: sound mode and basics) | WH-1000XM4, WH-1000XM3, WH-1000XM2, WH-XB900N, MDR-XB950BT |
+Điểm đặc biệt là **Chế độ họp**: khi vào Zoom, Teams hay Meet, Windows thường làm nhạc nhỏ và rè đi.
+Earmate tự nhận ra cuộc họp, giữ nhạc to và rõ, rồi trả mọi thứ về như cũ khi họp xong.
 
-> Models other than the main target are shown as "not tested yet" in the app. Reports for other
-> headphones are very welcome: open an issue with your model and what worked.
+Tải bản mới nhất ở [Releases](https://github.com/thuo-huynh/earmate-for-sony/releases). App có sẵn giao diện tiếng Việt.
 
-## 🔬 How it works
+## For developers
 
-Sony headphones expose a vendor Bluetooth RFCOMM service. Commands are framed as:
-
-```
-<START 0x3e> ESCAPE( <TYPE> <SEQ> <4-byte BE length> <PAYLOAD> <checksum> ) <END 0x3c>
-```
-
-Two protocol generations exist, told apart by their service UUID:
-
-- **v1**: `96CC203E-5068-46AD-B32D-E316F5E069BA` (WH-1000XM3 and older)
-- **v2**: `956C7B26-D49A-4BA8-B03F-B17D393CB6E2` (newer over-ear models, WF series, LinkBuds)
-
-The code is split into three Rust crates:
-
-| Crate | What it does |
-|-------|--------------|
-| `crates/protocol` | Frames, commands and replies for both generations. No I/O, fully unit-tested. |
-| `crates/core` | Sessions, device state, Meeting Mode logic and settings, behind small traits. |
-| `crates/app` | The Windows app: egui window, tray, WinRT Bluetooth, Windows audio settings. |
-
-`CONTEXT.md` explains the words used in the code, and `docs/adr/` records the main design decisions.
-
-## 🚀 Build from source
-
-Requires [Rust](https://rustup.rs) (stable).
+Earmate is written in Rust.
 
 ```sh
-git clone https://github.com/thuo-huynh/earmate-for-sony.git
-cd earmate-for-sony
-cargo test --workspace           # protocol, core and app tests
-cargo run -p earmate -- --demo   # simulated WF-C710N, also runs on Linux
-cargo run -p earmate --release   # on Windows: talks to your paired headphones
+cargo test --workspace           # run the tests
+cargo run -p earmate -- --demo   # try the app with simulated headphones (works on Linux too)
+cargo run -p earmate --release   # on Windows, with your real headphones
 ```
 
-<details>
-<summary><b>Package for the Microsoft Store (MSIX)</b></summary>
+| Folder | Inside |
+|--------|--------|
+| `crates/protocol` | How Earmate talks to the headphones. Pure logic, fully tested. |
+| `crates/core` | Headphone state, Meeting Mode rules and settings. |
+| `crates/app` | The Windows app: window, tray, Bluetooth and sound settings. |
+| `packaging/` | Microsoft Store (MSIX) package and build script. |
 
-1. Put the Identity and Publisher from Partner Center into `packaging/AppxManifest.xml`.
-2. Run `packaging/build-msix.ps1` on Windows with the Windows SDK installed.
-3. Upload `target/EarmateForSony.msix` in Partner Center. The Store signs it.
+`CONTEXT.md` explains the words used in the code, and `docs/adr/` explains the big decisions.
+Pull requests are welcome; please run `cargo test` and `cargo clippy` first.
 
-To install a local test package, sign it with a self-signed certificate whose subject matches the
-manifest's Publisher (`New-SelfSignedCertificate`, then `signtool sign /fd SHA256`).
-</details>
+## Thanks
 
-## 🤝 Contributing
+The headphone protocol and product images come from
+[**SonyBridge**](https://github.com/AmitRajput-Dev/SonyBridge) by AmitRajput-Dev (MIT). Thank you for
+the groundwork.
 
-Bug reports, device reports and pull requests are welcome. Please run `cargo test --workspace` and
-`cargo clippy --workspace` before opening a pull request.
+---
 
-## 🙏 Credits
-
-- [SonyBridge](https://github.com/AmitRajput-Dev/SonyBridge) (MIT), whose protocol work and device
-  images made this possible, and [SonyHeadphonesClient](https://github.com/Plutoberth/SonyHeadphonesClient)
-  before it.
-- Product images © Sony. Earmate is not made by, endorsed by, or connected with Sony.
-
-## 📄 License
-
-[GPL-3.0-or-later](LICENSE)
+<sub>Earmate is free software under <a href="LICENSE">GPL-3.0</a>. It is an independent project, not
+made by or affiliated with Sony. Sony and product names are trademarks of their owners.</sub>
