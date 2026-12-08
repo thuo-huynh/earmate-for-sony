@@ -42,9 +42,5 @@ fn main() -> eframe::Result {
         .with_min_inner_size([860.0, 600.0])
         .with_icon(eframe::egui::IconData { rgba: icon::rgba(64), width: 64, height: 64 });
     let options = eframe::NativeOptions { viewport, ..Default::default() };
-    eframe::run_native(
-        TITLE,
-        options,
-        Box::new(move |cc| Ok(Box::new(ui::App::new(cc, settings, path, demo, minimized)))),
-    )
+    eframe::run_native(TITLE, options, Box::new(move |cc| Ok(Box::new(ui::App::new(cc, settings, path, demo, minimized)))))
 }

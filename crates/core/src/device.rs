@@ -1,9 +1,6 @@
 //! The Device's state as the app knows it, and how to read and change it.
 
-use earmate_protocol::{
-    AutoPowerOff, Battery, BatteryKind, Codec, EqBands, EqPreset, Event, Level, ProtocolVersion, Request,
-    SoundMode,
-};
+use earmate_protocol::{AutoPowerOff, Battery, BatteryKind, Codec, EqBands, EqPreset, Event, Level, ProtocolVersion, Request, SoundMode};
 
 use crate::session::{Session, SessionError, Transport};
 
@@ -23,11 +20,7 @@ impl BatteryState {
 
     /// The lowest level among parts that are reporting (what a tray tooltip should show).
     pub fn lowest(&self) -> Option<u8> {
-        [self.single, self.left, self.right]
-            .into_iter()
-            .flatten()
-            .filter_map(|l| l.percent)
-            .min()
+        [self.single, self.left, self.right].into_iter().flatten().filter_map(|l| l.percent).min()
     }
 }
 

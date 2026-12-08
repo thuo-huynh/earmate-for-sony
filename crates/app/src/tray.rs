@@ -109,7 +109,8 @@ impl Tray {
         })));
         let click_ctx = ctx.clone();
         TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| {
-            if let TrayIconEvent::DoubleClick { button: MouseButton::Left, .. } | TrayIconEvent::Click { button: MouseButton::Left, .. } = e {
+            if let TrayIconEvent::DoubleClick { button: MouseButton::Left, .. } | TrayIconEvent::Click { button: MouseButton::Left, .. } = e
+            {
                 show_window(&click_ctx);
             }
         }));

@@ -25,7 +25,10 @@ impl ProtocolVersion {
 pub enum SoundMode {
     NoiseCancelling,
     /// `level` is 1..=20 (v2) or 0..=20 (v1); `voice` is Focus on Voice.
-    Ambient { level: u8, voice: bool },
+    Ambient {
+        level: u8,
+        voice: bool,
+    },
     Off,
 }
 
@@ -242,8 +245,7 @@ pub struct ReplyKey {
 
 impl ReplyKey {
     pub fn matches(&self, payload: &[u8]) -> bool {
-        payload.first() == Some(&self.command)
-            && self.sub.is_none_or(|s| payload.get(1) == Some(&s))
+        payload.first() == Some(&self.command) && self.sub.is_none_or(|s| payload.get(1) == Some(&s))
     }
 }
 
@@ -267,9 +269,7 @@ impl Request {
             (Request::SetSoundMode(m), V2) => {
                 let (on, ambient, voice, level) = match *m {
                     SoundMode::NoiseCancelling => (1, 0, 0, 1),
-                    SoundMode::Ambient { level, voice } => {
-                        (1, 1, voice as u8, level.clamp(1, MAX_AMBIENT_LEVEL))
-                    }
+                    SoundMode::Ambient { level, voice } => (1, 1, voice as u8, level.clamp(1, MAX_AMBIENT_LEVEL)),
                     SoundMode::Off => (0, 0, 0, 1),
                 };
                 vec![0x68, V2_NCASM, 0x01, on, ambient, voice, level]
@@ -278,9 +278,7 @@ impl Request {
                 // 68 02 <effect> <setting type 02=dual/single/off> <nc value> <asm type 01=level> <voice> <level>
                 let (effect, nc, voice, level) = match *m {
                     SoundMode::NoiseCancelling => (0x11, 0x02, 0, 0),
-                    SoundMode::Ambient { level, voice } => {
-                        (0x11, 0x00, voice as u8, level.min(MAX_AMBIENT_LEVEL))
-                    }
+                    SoundMode::Ambient { level, voice } => (0x11, 0x00, voice as u8, level.min(MAX_AMBIENT_LEVEL)),
                     SoundMode::Off => (0x00, 0x00, 0, 0),
                 };
                 vec![0x68, V1_NCASM, effect, 0x02, nc, 0x01, voice, level]
@@ -346,10 +344,15 @@ impl Request {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
     /// Reply to [`Request::Init`]. `table2` is whether command table 2 is supported.
-    Init { table2: bool },
+    Init {
+        table2: bool,
+    },
     Battery(Battery),
     SoundMode(SoundMode),
-    Eq { preset: EqPreset, bands: Option<EqBands> },
+    Eq {
+        preset: EqPreset,
+        bands: Option<EqBands>,
+    },
     Dsee(bool),
     Firmware(String),
     Codec(Codec),
@@ -367,10 +370,7 @@ fn bands_from(bytes: &[u8]) -> Option<EqBands> {
         return None;
     }
     let v = |b: u8| (b as i16 - 10).clamp(-10, 10) as i8;
-    Some(EqBands {
-        clear_bass: v(bytes[0]),
-        bands: [v(bytes[1]), v(bytes[2]), v(bytes[3]), v(bytes[4]), v(bytes[5])],
-    })
+    Some(EqBands { clear_bass: v(bytes[0]), bands: [v(bytes[1]), v(bytes[2]), v(bytes[3]), v(bytes[4]), v(bytes[5])] })
 }
 
 /// Parses a payload from the device. Unknown or malformed payloads give `None`.
@@ -393,9 +393,7 @@ pub fn parse(payload: &[u8], v: ProtocolVersion) -> Option<Event> {
                 V1 => sub == 0x02,
             };
             if is_dual {
-                (p.len() >= 6).then(|| {
-                    Event::Battery(Battery::Earbuds { left: level(p[2], p[3]), right: level(p[4], p[5]) })
-                })
+                (p.len() >= 6).then(|| Event::Battery(Battery::Earbuds { left: level(p[2], p[3]), right: level(p[4], p[5]) }))
             } else if p.len() >= 4 {
                 let l = level(p[2], p[3]);
                 Some(Event::Battery(if is_case { Battery::Case(l) } else { Battery::Single(l) }))
@@ -455,17 +453,11 @@ pub fn parse(payload: &[u8], v: ProtocolVersion) -> Option<Event> {
         (V2, 0x13) => Some(Event::Codec(Codec::from_byte(*p.get(2)?))),
         (V1, 0x19) => Some(Event::Codec(Codec::from_byte(*p.get(2)?))),
 
-        (V2, 0x27 | 0x29) if sub == 0x05 => {
-            AutoPowerOff::from_code([*p.get(2)?, *p.get(3)?]).map(Event::AutoPowerOff)
-        }
-        (V1, 0xF7 | 0xF9) if sub == 0x04 => {
-            AutoPowerOff::from_code([*p.get(3)?, *p.get(4)?]).map(Event::AutoPowerOff)
-        }
+        (V2, 0x27 | 0x29) if sub == 0x05 => AutoPowerOff::from_code([*p.get(2)?, *p.get(3)?]).map(Event::AutoPowerOff),
+        (V1, 0xF7 | 0xF9) if sub == 0x04 => AutoPowerOff::from_code([*p.get(3)?, *p.get(4)?]).map(Event::AutoPowerOff),
 
         (V2, 0xF7 | 0xF9) if sub == 0x0C => Some(Event::SpeakToChat(*p.get(2)? == 0x00)),
-        (V1, 0xF7 | 0xF9) if sub == 0x05 => {
-            (p.get(2) == Some(&0x01)).then(|| Event::SpeakToChat(p.get(3).is_some_and(|b| *b != 0)))
-        }
+        (V1, 0xF7 | 0xF9) if sub == 0x05 => (p.get(2) == Some(&0x01)).then(|| Event::SpeakToChat(p.get(3).is_some_and(|b| *b != 0))),
         (V2, 0xF7 | 0xF9) if sub == 0x0A => Some(Event::AdaptiveVolume(*p.get(2)? == 0x00)),
 
         _ => None,
@@ -479,20 +471,14 @@ mod tests {
 
     #[test]
     fn v2_sound_mode_commands_match_captured_layout() {
-        assert_eq!(
-            Request::SetSoundMode(SoundMode::NoiseCancelling).encode(V2).unwrap(),
-            vec![0x68, 0x17, 0x01, 0x01, 0x00, 0x00, 0x01]
-        );
+        assert_eq!(Request::SetSoundMode(SoundMode::NoiseCancelling).encode(V2).unwrap(), vec![0x68, 0x17, 0x01, 0x01, 0x00, 0x00, 0x01]);
         assert_eq!(
             Request::SetSoundMode(SoundMode::Ambient { level: 12, voice: true }).encode(V2).unwrap(),
             vec![0x68, 0x17, 0x01, 0x01, 0x01, 0x01, 12]
         );
         assert_eq!(Request::SetSoundMode(SoundMode::Off).encode(V2).unwrap()[3], 0x00);
         // v2 has no level 0
-        assert_eq!(
-            Request::SetSoundMode(SoundMode::Ambient { level: 0, voice: false }).encode(V2).unwrap()[6],
-            1
-        );
+        assert_eq!(Request::SetSoundMode(SoundMode::Ambient { level: 0, voice: false }).encode(V2).unwrap()[6], 1);
     }
 
     #[test]
@@ -541,19 +527,13 @@ mod tests {
         assert_eq!(Request::GetBattery(BatteryKind::Dual2).encode(V2).unwrap(), vec![0x22, 0x01]);
         assert_eq!(Request::GetBattery(BatteryKind::Case).encode(V2).unwrap(), vec![0x22, 0x0A]);
         assert_eq!(Request::GetBattery(BatteryKind::Single).encode(V1).unwrap(), vec![0x10, 0x00]);
-        assert_eq!(
-            Request::GetBattery(BatteryKind::Dual).reply_key(V2),
-            Some(ReplyKey { command: 0x23, sub: Some(0x09) })
-        );
+        assert_eq!(Request::GetBattery(BatteryKind::Dual).reply_key(V2), Some(ReplyKey { command: 0x23, sub: Some(0x09) }));
     }
 
     #[test]
     fn equalizer_encodes_offsets_and_parses_bands() {
         let bands = EqBands { clear_bass: -3, bands: [0, 2, 4, -10, 15] };
-        assert_eq!(
-            Request::SetEqManual(bands).encode(V2).unwrap(),
-            vec![0x58, 0x00, 0xA0, 0x06, 7, 10, 12, 14, 0, 20]
-        );
+        assert_eq!(Request::SetEqManual(bands).encode(V2).unwrap(), vec![0x58, 0x00, 0xA0, 0x06, 7, 10, 12, 14, 0, 20]);
         assert_eq!(Request::SetEqPreset(EqPreset::Bright).encode(V2).unwrap(), vec![0x58, 0x00, 0x10, 0x00]);
         assert_eq!(Request::SetEqPreset(EqPreset::Manual).encode(V1).unwrap()[2], 0xFF);
         let reply = [0x57, 0x00, 0xA0, 0x06, 7, 10, 12, 14, 0, 20];

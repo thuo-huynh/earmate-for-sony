@@ -5,12 +5,12 @@ mod style;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2};
 use earmate_core::device::Change;
 use earmate_core::meeting::suggest_meeting_mic;
 use earmate_core::profile::{self, FormFactor};
 use earmate_core::protocol::{AutoPowerOff, EqBands, EqPreset, ProtocolVersion, SoundMode, MAX_AMBIENT_LEVEL};
 use earmate_core::settings::{Language, Theme};
+use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2};
 
 use crate::i18n::{self, Strings};
 use crate::platform;
@@ -62,9 +62,10 @@ impl App {
         let ctx = cc.egui_ctx.clone();
         let handles = worker::start(settings.clone(), settings_path.clone(), demo, move || ctx.request_repaint());
         #[cfg(windows)]
-        let tray = crate::tray::Tray::new(&cc.egui_ctx, settings.clone(), settings_path.clone(), handles.shared.clone(), handles.cmd.clone())
-            .map_err(|e| eprintln!("tray icon unavailable: {e}"))
-            .ok();
+        let tray =
+            crate::tray::Tray::new(&cc.egui_ctx, settings.clone(), settings_path.clone(), handles.shared.clone(), handles.cmd.clone())
+                .map_err(|e| eprintln!("tray icon unavailable: {e}"))
+                .ok();
         Self {
             settings,
             settings_path,
@@ -168,17 +169,15 @@ impl eframe::App for App {
             .frame(egui::Frame::new().fill(p.panel).inner_margin(egui::Margin::same(24)).stroke(Stroke::new(1.0, p.border)))
             .show(root, |ui| self.hero(ui, ctx, &p, t, device.as_ref(), &status));
 
-        egui::CentralPanel::default()
-            .frame(egui::Frame::new().fill(p.bg).inner_margin(egui::Margin::symmetric(28, 24)))
-            .show(root, |ui| {
-                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| match (self.view, &device) {
-                    (View::Settings, _) => self.settings_view(ui, &p, t),
-                    (View::Meeting, _) => self.meeting_view(ui, &p, t),
-                    (_, None) => self.no_device(ui, &p, t, &paired),
-                    (View::Home, Some(d)) => self.home(ui, &p, t, d),
-                    (View::More, Some(d)) => self.more(ui, &p, t, d),
-                });
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(p.bg).inner_margin(egui::Margin::symmetric(28, 24))).show(root, |ui| {
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| match (self.view, &device) {
+                (View::Settings, _) => self.settings_view(ui, &p, t),
+                (View::Meeting, _) => self.meeting_view(ui, &p, t),
+                (_, None) => self.no_device(ui, &p, t, &paired),
+                (View::Home, Some(d)) => self.home(ui, &p, t, d),
+                (View::More, Some(d)) => self.more(ui, &p, t, d),
             });
+        });
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
@@ -188,12 +187,12 @@ impl eframe::App for App {
 
 impl App {
     fn hero(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, p: &Palette, t: &Strings, device: Option<&Connected>, status: &Status) {
-        let image = device
-            .and_then(|d| d.profile.map(|pr| pr.image))
-            .unwrap_or_else(|| match device.map(|d| profile::guess_form_factor(&d.name)) {
+        let image = device.and_then(|d| d.profile.map(|pr| pr.image)).unwrap_or_else(|| {
+            match device.map(|d| profile::guess_form_factor(&d.name)) {
                 Some(FormFactor::OverEar) => "wh-1000xm5.png",
                 _ => "wf-c700n.png",
-            });
+            }
+        });
         ui.vertical_centered(|ui| {
             ui.add_space(12.0);
             let (rect, _) = ui.allocate_exact_size(Vec2::new(280.0, 220.0), egui::Sense::hover());
@@ -294,11 +293,9 @@ impl App {
 
         self.meeting_card(ui, p, t);
         ui.add_space(8.0);
-        let more = egui::Button::new(
-            RichText::new(format!("{}  ·  {}  ›", t.more_settings, t.more_settings_desc)).size(15.0),
-        )
-        .corner_radius(CornerRadius::same(24))
-        .min_size(Vec2::new(0.0, 48.0));
+        let more = egui::Button::new(RichText::new(format!("{}  ·  {}  ›", t.more_settings, t.more_settings_desc)).size(15.0))
+            .corner_radius(CornerRadius::same(24))
+            .min_size(Vec2::new(0.0, 48.0));
         if ui.add(more).clicked() {
             self.view = View::More;
         }
@@ -641,82 +638,82 @@ impl App {
     }
 
     fn welcome(&mut self, root: &mut egui::Ui, p: &Palette, t: &Strings, device: Option<&Connected>) {
-        egui::CentralPanel::default()
-            .frame(egui::Frame::new().fill(p.bg).inner_margin(egui::Margin::symmetric(60, 40)))
-            .show(root, |ui| {
-                ui.set_max_width(720.0);
-                ui.horizontal(|ui| {
-                    for i in 1..=3u8 {
-                        let w = if i == self.welcome_step { 28.0 } else { 8.0 };
-                        let (r, _) = ui.allocate_exact_size(Vec2::new(w, 8.0), egui::Sense::hover());
-                        ui.painter().rect_filled(r, CornerRadius::same(4), if i == self.welcome_step { style::ACCENT_SOFT } else { p.off });
-                    }
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.add(egui::Button::new(t.welcome_skip).frame(false)).clicked() {
-                            self.finish_welcome(None);
-                        }
-                    });
-                });
-                ui.add_space(20.0);
-                ui.label(RichText::new(format!("{} {} / 3", t.step, self.welcome_step)).color(style::ACCENT_SOFT).strong());
-                match self.welcome_step {
-                    1 => {
-                        ui.label(RichText::new(t.welcome1_title).size(32.0).strong());
-                        ui.label(RichText::new(t.welcome1_body).size(16.0).color(p.sub));
-                        ui.label(RichText::new(t.welcome1_hint).color(p.muted));
-                        if ui.link(t.open_bluetooth).clicked() {
-                            platform::open_uri("ms-settings:bluetooth");
-                        }
-                    }
-                    2 => {
-                        let title = if device.is_some() { t.welcome2_found } else { t.welcome2_searching };
-                        ui.label(RichText::new(title).size(32.0).strong());
-                        if let Some(d) = device {
-                            style::card(p).stroke(Stroke::new(2.0, ACCENT)).show(ui, |ui| {
-                                ui.set_width(ui.available_width());
-                                ui.label(RichText::new(&d.name).size(18.0).strong());
-                                ui.label(RichText::new(format!("✓ {}", t.connected)).color(p.ok));
-                            });
-                            ui.label(RichText::new(t.welcome2_body).color(p.muted));
-                        } else {
-                            ui.spinner();
-                        }
-                    }
-                    _ => {
-                        ui.label(RichText::new(t.welcome3_title).size(32.0).strong());
-                        ui.label(RichText::new(t.meeting_long).size(16.0).color(p.sub));
-                        let w = (ui.available_width() - 12.0) / 2.0;
-                        ui.horizontal(|ui| {
-                            let on = self.settings.lock().unwrap().meeting.enabled;
-                            if style::choice_card(ui, p, on, Vec2::new(w, 110.0), t.welcome3_yes, t.welcome3_yes_sub, "", "").clicked() {
-                                self.settings.lock().unwrap().meeting.enabled = true;
-                            }
-                            if style::choice_card(ui, p, !on, Vec2::new(w, 110.0), t.welcome3_no, t.welcome3_no_sub, "", "").clicked() {
-                                self.settings.lock().unwrap().meeting.enabled = false;
-                            }
-                        });
-                    }
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(p.bg).inner_margin(egui::Margin::symmetric(60, 40))).show(root, |ui| {
+            ui.set_max_width(720.0);
+            ui.horizontal(|ui| {
+                for i in 1..=3u8 {
+                    let w = if i == self.welcome_step { 28.0 } else { 8.0 };
+                    let (r, _) = ui.allocate_exact_size(Vec2::new(w, 8.0), egui::Sense::hover());
+                    ui.painter().rect_filled(r, CornerRadius::same(4), if i == self.welcome_step { style::ACCENT_SOFT } else { p.off });
                 }
-                ui.add_space(24.0);
-                ui.horizontal(|ui| {
-                    if self.welcome_step > 1 && ui.add(egui::Button::new(t.back).corner_radius(CornerRadius::same(24)).min_size(Vec2::new(0.0, 48.0))).clicked() {
-                        self.welcome_step -= 1;
-                    }
-                    let label = if self.welcome_step == 3 { t.welcome_start } else { t.welcome_continue };
-                    let next = egui::Button::new(RichText::new(label).color(Color32::WHITE).strong())
-                        .fill(ACCENT)
-                        .corner_radius(CornerRadius::same(24))
-                        .min_size(Vec2::new(140.0, 48.0));
-                    if ui.add(next).clicked() {
-                        if self.welcome_step == 3 {
-                            let enabled = self.settings.lock().unwrap().meeting.enabled;
-                            self.finish_welcome(Some(enabled));
-                        } else {
-                            self.welcome_step += 1;
-                        }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.add(egui::Button::new(t.welcome_skip).frame(false)).clicked() {
+                        self.finish_welcome(None);
                     }
                 });
             });
+            ui.add_space(20.0);
+            ui.label(RichText::new(format!("{} {} / 3", t.step, self.welcome_step)).color(style::ACCENT_SOFT).strong());
+            match self.welcome_step {
+                1 => {
+                    ui.label(RichText::new(t.welcome1_title).size(32.0).strong());
+                    ui.label(RichText::new(t.welcome1_body).size(16.0).color(p.sub));
+                    ui.label(RichText::new(t.welcome1_hint).color(p.muted));
+                    if ui.link(t.open_bluetooth).clicked() {
+                        platform::open_uri("ms-settings:bluetooth");
+                    }
+                }
+                2 => {
+                    let title = if device.is_some() { t.welcome2_found } else { t.welcome2_searching };
+                    ui.label(RichText::new(title).size(32.0).strong());
+                    if let Some(d) = device {
+                        style::card(p).stroke(Stroke::new(2.0, ACCENT)).show(ui, |ui| {
+                            ui.set_width(ui.available_width());
+                            ui.label(RichText::new(&d.name).size(18.0).strong());
+                            ui.label(RichText::new(format!("✓ {}", t.connected)).color(p.ok));
+                        });
+                        ui.label(RichText::new(t.welcome2_body).color(p.muted));
+                    } else {
+                        ui.spinner();
+                    }
+                }
+                _ => {
+                    ui.label(RichText::new(t.welcome3_title).size(32.0).strong());
+                    ui.label(RichText::new(t.meeting_long).size(16.0).color(p.sub));
+                    let w = (ui.available_width() - 12.0) / 2.0;
+                    ui.horizontal(|ui| {
+                        let on = self.settings.lock().unwrap().meeting.enabled;
+                        if style::choice_card(ui, p, on, Vec2::new(w, 110.0), t.welcome3_yes, t.welcome3_yes_sub, "", "").clicked() {
+                            self.settings.lock().unwrap().meeting.enabled = true;
+                        }
+                        if style::choice_card(ui, p, !on, Vec2::new(w, 110.0), t.welcome3_no, t.welcome3_no_sub, "", "").clicked() {
+                            self.settings.lock().unwrap().meeting.enabled = false;
+                        }
+                    });
+                }
+            }
+            ui.add_space(24.0);
+            ui.horizontal(|ui| {
+                if self.welcome_step > 1
+                    && ui.add(egui::Button::new(t.back).corner_radius(CornerRadius::same(24)).min_size(Vec2::new(0.0, 48.0))).clicked()
+                {
+                    self.welcome_step -= 1;
+                }
+                let label = if self.welcome_step == 3 { t.welcome_start } else { t.welcome_continue };
+                let next = egui::Button::new(RichText::new(label).color(Color32::WHITE).strong())
+                    .fill(ACCENT)
+                    .corner_radius(CornerRadius::same(24))
+                    .min_size(Vec2::new(140.0, 48.0));
+                if ui.add(next).clicked() {
+                    if self.welcome_step == 3 {
+                        let enabled = self.settings.lock().unwrap().meeting.enabled;
+                        self.finish_welcome(Some(enabled));
+                    } else {
+                        self.welcome_step += 1;
+                    }
+                }
+            });
+        });
     }
 
     fn finish_welcome(&mut self, meeting: Option<bool>) {

@@ -70,7 +70,25 @@ _Avoid_: Polling, refresh
 The app opening a control link to an already-paired Device as soon as Windows connects it.
 _Avoid_: Auto-pair (pairing stays in Windows)
 
+## Scenes
+
+**Scene**:
+A saved sound mode and Equalizer Preset that the app applies to the Device by itself when its Trigger is active, then undoes when the Trigger ends. A change the user makes by hand during a Scene always wins and is not undone.
+_Avoid_: Profile (taken by Device Profile and Call Profile), rule, preset
+
+**Trigger**:
+The condition that starts a Scene: a meeting is in progress, or a chosen app is in the foreground. A meeting Trigger beats an app Trigger.
+_Avoid_: Event, condition, automation
+
+**Hotkey**:
+A system-wide key combination that works while the app is hidden: one cycles the sound mode, one toggles Meeting Mode. The user can change them.
+_Avoid_: Shortcut (in code), keybinding
+
 ## App
+
+**Tray Battery**:
+The battery number drawn on the tray icon: the lower of the two earbuds (or the single level), never the case.
+_Avoid_: Battery badge, tray percent
 
 **Essentials**:
 The three things on the home screen: sound mode, battery and Meeting Mode.

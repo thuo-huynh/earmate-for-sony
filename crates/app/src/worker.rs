@@ -53,12 +53,7 @@ pub struct Handles {
 }
 
 /// Starts both workers. `repaint` is called whenever [`Shared`] changes.
-pub fn start(
-    settings: SettingsRef,
-    settings_path: PathBuf,
-    demo: bool,
-    repaint: impl Fn() + Send + Sync + Clone + 'static,
-) -> Handles {
+pub fn start(settings: SettingsRef, settings_path: PathBuf, demo: bool, repaint: impl Fn() + Send + Sync + Clone + 'static) -> Handles {
     let shared = Arc::new(Mutex::new(Shared {
         status: Status::Searching,
         device: None,
@@ -138,9 +133,7 @@ impl<R: Fn()> DeviceWorker<R> {
     /// Chooses which paired Device to connect to: the last one used, else the first Sony one connected.
     fn pick_device(&mut self) -> Option<String> {
         if self.demo {
-            self.set(|s| {
-                s.paired = vec![PairedDevice { id: DEMO_ID.into(), name: "WF-C710N".into(), connected: true }]
-            });
+            self.set(|s| s.paired = vec![PairedDevice { id: DEMO_ID.into(), name: "WF-C710N".into(), connected: true }]);
             return Some(DEMO_ID.into());
         }
         let paired = platform::paired_devices().unwrap_or_default();
@@ -154,11 +147,7 @@ impl<R: Fn()> DeviceWorker<R> {
             return None;
         }
         let connected: Vec<&PairedDevice> = sony.iter().filter(|d| d.connected).collect();
-        connected
-            .iter()
-            .find(|d| Some(&d.id) == last.as_ref())
-            .or(connected.first())
-            .map(|d| d.id.clone())
+        connected.iter().find(|d| Some(&d.id) == last.as_ref()).or(connected.first()).map(|d| d.id.clone())
     }
 
     fn open(&mut self, id: &str) -> Result<Device<Box<dyn Transport>>, Box<dyn std::error::Error>> {

@@ -47,18 +47,14 @@ fn normalize(s: &str) -> String {
 /// The longest matching model wins, so "WH-1000XM5" never matches "WH-1000XM".
 pub fn lookup(device_name: &str) -> Option<&'static Profile> {
     let name = normalize(device_name);
-    PROFILES
-        .iter()
-        .filter(|p| name.contains(&normalize(p.model)))
-        .max_by_key(|p| p.model.len())
+    PROFILES.iter().filter(|p| name.contains(&normalize(p.model))).max_by_key(|p| p.model.len())
 }
 
 /// Whether a Bluetooth device name looks like Sony headphones at all.
 pub fn looks_like_sony(device_name: &str) -> bool {
     let upper = device_name.to_ascii_uppercase();
     let n = upper.trim_start_matches("LE_");
-    lookup(device_name).is_some()
-        || ["WF-", "WH-", "WI-", "MDR-", "LINKBUDS", "ULT WEAR", "INZONE"].iter().any(|p| n.starts_with(p))
+    lookup(device_name).is_some() || ["WF-", "WH-", "WI-", "MDR-", "LINKBUDS", "ULT WEAR", "INZONE"].iter().any(|p| n.starts_with(p))
 }
 
 /// The form factor to draw when the model is not in the table.

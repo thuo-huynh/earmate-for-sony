@@ -181,11 +181,7 @@ pub(crate) mod fake {
 
         /// When the host sends `request`, answer with `replies` (each a payload) after the ACK.
         pub fn on(&self, request: &[u8], replies: &[&[u8]]) -> &Self {
-            self.inner
-                .lock()
-                .unwrap()
-                .replies
-                .push((request.to_vec(), replies.iter().map(|r| r.to_vec()).collect()));
+            self.inner.lock().unwrap().replies.push((request.to_vec(), replies.iter().map(|r| r.to_vec()).collect()));
             self
         }
 
@@ -199,14 +195,7 @@ pub(crate) mod fake {
         }
 
         pub fn sent_payloads(&self) -> Vec<Vec<u8>> {
-            self.inner
-                .lock()
-                .unwrap()
-                .sent
-                .iter()
-                .filter(|f| f.data_type == DataType::Mdr)
-                .map(|f| f.payload.clone())
-                .collect()
+            self.inner.lock().unwrap().sent.iter().filter(|f| f.data_type == DataType::Mdr).map(|f| f.payload.clone()).collect()
         }
 
         pub fn sent_acks(&self) -> usize {
@@ -226,12 +215,7 @@ pub(crate) mod fake {
             }
             let ack = Frame::ack_for(frame.seq).encode().unwrap();
             s.outbox.extend(ack);
-            let replies = s
-                .replies
-                .iter()
-                .find(|(req, _)| *req == frame.payload)
-                .map(|(_, r)| r.clone())
-                .unwrap_or_default();
+            let replies = s.replies.iter().find(|(req, _)| *req == frame.payload).map(|(_, r)| r.clone()).unwrap_or_default();
             for r in replies {
                 let seq = s.device_seq;
                 s.device_seq ^= 1;
@@ -257,7 +241,7 @@ pub(crate) mod fake {
 mod tests {
     use super::fake::FakeDevice;
     use super::*;
-    use earmate_protocol::{SoundMode, ProtocolVersion::V2};
+    use earmate_protocol::{ProtocolVersion::V2, SoundMode};
 
     fn session(dev: &FakeDevice) -> Session<FakeDevice> {
         Session::new(dev.clone(), V2).with_timeout(Duration::from_millis(50))

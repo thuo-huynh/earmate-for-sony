@@ -151,7 +151,8 @@ cargo run -p earmate --release   # on Windows, with your real headphones
 | `packaging/` | Microsoft Store (MSIX) package and build script. |
 
 `CONTEXT.md` explains the words used in the code, and `docs/adr/` explains the big decisions.
-Pull requests are welcome; please run `cargo test` and `cargo clippy` first.
+Pull requests are welcome. Run `git config core.hooksPath .githooks` once, and every commit checks formatting, clippy and tests for you.
+Planned work lives in [Issues](https://github.com/thuo-huynh/earmate-for-sony/issues).
 
 ## Thanks
 

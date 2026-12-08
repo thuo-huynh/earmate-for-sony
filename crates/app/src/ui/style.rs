@@ -1,8 +1,7 @@
 //! Colours, fonts and the small custom widgets the design uses.
 
 use eframe::egui::{
-    self, Align2, Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Response, Sense, Stroke,
-    Ui, Vec2, WidgetInfo, Role,
+    self, Align2, Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Response, Role, Sense, Stroke, Ui, Vec2, WidgetInfo,
 };
 
 pub const ACCENT: Color32 = Color32::from_rgb(0x4A, 0x5B, 0xD9);
@@ -160,24 +159,12 @@ pub fn switch_row(ui: &mut Ui, p: &Palette, on: &mut bool, title: &str, desc: &s
 
 /// A large selectable card: title, description, technical name and a state line.
 #[allow(clippy::too_many_arguments)]
-pub fn choice_card(
-    ui: &mut Ui,
-    p: &Palette,
-    selected: bool,
-    size: Vec2,
-    title: &str,
-    desc: &str,
-    tech: &str,
-    state: &str,
-) -> Response {
+pub fn choice_card(ui: &mut Ui, p: &Palette, selected: bool, size: Vec2, title: &str, desc: &str, tech: &str, state: &str) -> Response {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     resp.widget_info(|| WidgetInfo::selected(Role::RadioButton, ui.is_enabled(), selected, title));
     let painter = ui.painter();
-    let (fill, fg, stroke) = if selected {
-        (ACCENT, Color32::WHITE, ACCENT)
-    } else {
-        (p.card, p.text, if resp.hovered() { ACCENT_SOFT } else { p.border })
-    };
+    let (fill, fg, stroke) =
+        if selected { (ACCENT, Color32::WHITE, ACCENT) } else { (p.card, p.text, if resp.hovered() { ACCENT_SOFT } else { p.border }) };
     painter.rect(rect, CornerRadius::same(16), fill, Stroke::new(2.0, stroke), egui::StrokeKind::Inside);
     if resp.has_focus() {
         painter.rect_stroke(rect.expand(3.0), CornerRadius::same(19), Stroke::new(2.0, ACCENT_SOFT), egui::StrokeKind::Outside);

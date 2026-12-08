@@ -138,11 +138,7 @@ impl Frame {
         if body[sum_at] != checksum(&body[..sum_at]) {
             return Err(FrameError::BadChecksum);
         }
-        Ok(Self {
-            data_type: DataType::from_byte(body[0]),
-            seq: body[1],
-            payload: body[6..sum_at].to_vec(),
-        })
+        Ok(Self { data_type: DataType::from_byte(body[0]), seq: body[1], payload: body[6..sum_at].to_vec() })
     }
 }
 
@@ -191,10 +187,7 @@ mod tests {
     fn encodes_a_known_init_frame() {
         // 0c 00 00000002 00 00 + checksum 0x0e
         let f = Frame::new(DataType::Mdr, 0, vec![0x00, 0x00]);
-        assert_eq!(
-            f.encode().unwrap(),
-            vec![0x3E, 0x0C, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x0E, 0x3C]
-        );
+        assert_eq!(f.encode().unwrap(), vec![0x3E, 0x0C, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x0E, 0x3C]);
     }
 
     #[test]

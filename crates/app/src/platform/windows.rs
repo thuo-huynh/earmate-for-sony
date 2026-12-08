@@ -16,12 +16,8 @@ use windows::Devices::Enumeration::DeviceInformation;
 use windows::Networking::Sockets::StreamSocket;
 use windows::Storage::Streams::{DataReader, DataWriter, InputStreamOptions};
 use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
-use windows::Win32::Media::Audio::{
-    eCapture, eCommunications, IMMDeviceEnumerator, MMDeviceEnumerator, DEVICE_STATE_ACTIVE, ERole,
-};
-use windows::Win32::System::Com::{
-    CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED, STGM_READ,
-};
+use windows::Win32::Media::Audio::{eCapture, eCommunications, ERole, IMMDeviceEnumerator, MMDeviceEnumerator, DEVICE_STATE_ACTIVE};
+use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED, STGM_READ};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
@@ -208,10 +204,7 @@ impl AudioSystem for WindowsAudio {
                 let id_s = id.to_string().unwrap_or_default();
                 windows::Win32::System::Com::CoTaskMemFree(Some(id.0 as _));
                 let store = dev.OpenPropertyStore(STGM_READ).map_err(io_err)?;
-                let name = store
-                    .GetValue(&PKEY_Device_FriendlyName)
-                    .map(|v| v.to_string())
-                    .unwrap_or_default();
+                let name = store.GetValue(&PKEY_Device_FriendlyName).map(|v| v.to_string()).unwrap_or_default();
                 let lower = name.to_lowercase();
                 let is_headset = lower.contains("hands-free") || lower.contains("headset") || id_s.contains("BTHHFENUM");
                 out.push(Mic { id: id_s, name, is_headset });
@@ -239,16 +232,14 @@ impl AudioSystem for WindowsAudio {
         ensure_com();
         let wide = HSTRING::from(id);
         unsafe {
-            let policy: windows::core::IUnknown =
-                CoCreateInstance(&CLSID_POLICY_CONFIG, None, CLSCTX_ALL).map_err(io_err)?;
+            let policy: windows::core::IUnknown = CoCreateInstance(&CLSID_POLICY_CONFIG, None, CLSCTX_ALL).map_err(io_err)?;
             let policy: IPolicyConfig = policy.cast().map_err(io_err)?;
             policy.set_default_endpoint(PCWSTR(wide.as_ptr()), eCommunications).ok().map_err(io_err)
         }
     }
 }
 
-const MIC_CONSENT_KEY: &str =
-    r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone";
+const MIC_CONSENT_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone";
 
 /// Whether any app other than Earmate is using a microphone right now. Windows records this per
 /// app: a `LastUsedTimeStop` of 0 means the app is still using it.
@@ -287,9 +278,7 @@ const STARTUP_TASK_ID: &str = "EarmateStartup";
 
 pub fn set_start_with_windows(on: bool) -> std::io::Result<()> {
     // Packaged (Store) builds use the manifest's StartupTask; plain builds use the Run key.
-    if let Ok(task) = windows::ApplicationModel::StartupTask::GetAsync(&HSTRING::from(STARTUP_TASK_ID))
-        .and_then(|op| op.join())
-    {
+    if let Ok(task) = windows::ApplicationModel::StartupTask::GetAsync(&HSTRING::from(STARTUP_TASK_ID)).and_then(|op| op.join()) {
         if on {
             task.RequestEnableAsync().and_then(|op| op.join()).map_err(io_err)?;
         } else {
