@@ -1,0 +1,102 @@
+import * as R from "@radix-ui/react-radio-group";
+import { motion } from "motion/react";
+import { useState } from "react";
+import { Button } from "../components/ui/button";
+import { DevicePicture, Dot } from "../components/device";
+import { useT } from "../lib/i18n";
+import { cn } from "../lib/cn";
+import { useApp } from "../state";
+import { TitleBar } from "./Shell";
+
+export function Welcome() {
+  const t = useT();
+  const { s, act } = useApp();
+  const [step, setStep] = useState(1);
+  const [meeting, setMeeting] = useState(s.settings.meeting.enabled ? "yes" : "no");
+  const choice = (value: string, title: string, sub: string) => (
+    <R.Item
+      value={value}
+      className={cn(
+        "flex flex-col gap-1.5 rounded-2xl border border-line bg-card p-[18px] text-left hover:border-line-2",
+        "data-[state=checked]:border-accent data-[state=checked]:bg-accent-soft",
+      )}
+    >
+      <span className="text-[15px] font-semibold">{title}</span>
+      <span className="text-xs text-muted">{sub}</span>
+    </R.Item>
+  );
+
+  return (
+    <div className="flex h-full flex-col">
+      <TitleBar />
+      <main className="flex flex-1 items-center justify-center p-6">
+        <div className="flex w-[620px] flex-col gap-[22px]">
+          <div className="flex items-center gap-2.5">
+            {[1, 2, 3].map((i) => (
+              <motion.span
+                key={i}
+                aria-hidden
+                animate={{ width: i === step ? 28 : 6 }}
+                className={cn("h-1.5 rounded-full", i <= step ? "bg-accent" : "bg-line-2")}
+              />
+            ))}
+            <span className="ml-2 text-xs text-muted">{t.step} {step}/3</span>
+          </div>
+          <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
+            {step === 1 && (
+              <div className="flex flex-col gap-3.5">
+                <h1 className="font-display text-[32px] font-semibold leading-tight">{t.welcome1_title}</h1>
+                <p className="text-[15px] leading-relaxed text-sub">{t.welcome1_body}</p>
+                <button className="self-start text-sm text-accent-text hover:underline" onClick={() => act({ type: "openWindowsSettings", page: "bluetooth" })}>
+                  {t.open_bluetooth}
+                </button>
+                <p className="mt-1.5 text-[13px] text-muted">{t.welcome1_hint}</p>
+              </div>
+            )}
+            {step === 2 && (
+              <div className="flex items-center gap-6 rounded-[20px] border border-line bg-card p-[22px]">
+                {s.device ? (
+                  <>
+                    <DevicePicture device={s.device} size={140} />
+                    <div className="flex flex-col gap-2">
+                      <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-ok-soft px-2.5 py-1 text-xs font-semibold text-ok"><Dot />{t.welcome2_found}</span>
+                      <h1 className="font-display text-[28px] font-semibold">{s.device.name}</h1>
+                      <p className="text-sm leading-relaxed text-sub">{t.welcome2_body}</p>
+                    </div>
+                  </>
+                ) : (
+                  <h1 aria-live="polite" className="flex items-center gap-2 font-display text-xl font-semibold">
+                    <Dot className="animate-pulse text-warn" />{t.welcome2_searching}
+                  </h1>
+                )}
+              </div>
+            )}
+            {step === 3 && (
+              <div className="flex flex-col gap-3.5">
+                <h1 className="font-display text-[32px] font-semibold">{t.welcome3_title}</h1>
+                <p className="text-sm leading-relaxed text-sub">{t.meeting_long}</p>
+                <R.Root aria-label={t.welcome3_title} value={meeting} onValueChange={setMeeting} className="grid grid-cols-2 gap-3">
+                  {choice("yes", t.welcome3_yes, t.welcome3_yes_sub)}
+                  {choice("no", t.welcome3_no, t.welcome3_no_sub)}
+                </R.Root>
+              </div>
+            )}
+          </motion.div>
+          <div className="mt-2.5 flex items-center justify-between">
+            <button className="text-sm text-muted hover:text-text" onClick={() => act({ type: "finishWelcome", meeting: null })}>
+              {t.welcome_skip}
+            </button>
+            <div className="flex gap-2.5">
+              {step > 1 && <Button onClick={() => setStep(step - 1)}>{t.back}</Button>}
+              {step < 3 ? (
+                <Button variant="primary" onClick={() => setStep(step + 1)}>{t.welcome_continue}</Button>
+              ) : (
+                <Button variant="primary" onClick={() => act({ type: "finishWelcome", meeting: meeting === "yes" })}>{t.welcome_start}</Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

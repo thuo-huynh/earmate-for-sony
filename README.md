@@ -135,19 +135,23 @@ Tải bản mới nhất ở [Releases](https://github.com/thuo-huynh/earmate-fo
 
 ## For developers
 
-Earmate is written in Rust.
+Earmate is written in Rust. The window is a [Tauri 2](https://tauri.app) web view whose UI is
+React, Tailwind CSS, shadcn/ui and Motion, in `crates/app/ui` (needs Node.js 22).
 
 ```sh
-cargo test --workspace           # run the tests
-cargo run -p earmate -- --demo   # try the app with simulated headphones (works on Linux too)
-cargo run -p earmate --release   # on Windows, with your real headphones
+cargo test --workspace                     # run the Rust tests
+cd crates/app/ui && npm ci && npm test     # install and test the UI
+npm run dev                                # preview the UI in a browser with a pretend device
+npm run tauri dev -- -- -- --demo          # the real app with simulated headphones (works on Linux too)
+npm run build && cargo build --release -p earmate --features custom-protocol   # on Windows
 ```
 
 | Folder | Inside |
 |--------|--------|
 | `crates/protocol` | How Earmate talks to the headphones. Pure logic, fully tested. |
 | `crates/core` | Headphone state, Meeting Mode rules and settings. |
-| `crates/app` | The Windows app: window, tray, Bluetooth and sound settings. |
+| `crates/app` | The Windows app: Tauri window, tray, Bluetooth and sound settings. |
+| `crates/app/ui` | The window's React UI. |
 | `packaging/` | Microsoft Store (MSIX) package and build script. |
 
 `CONTEXT.md` explains the words used in the code, and `docs/adr/` explains the big decisions.

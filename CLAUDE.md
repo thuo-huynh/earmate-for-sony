@@ -5,11 +5,16 @@ meetings. See `README.md` for what it does and `CONTEXT.md` for the words used i
 
 - `crates/protocol`: Sony's headphone protocol, pure logic, no I/O
 - `crates/core`: device state, Meeting Mode, settings, behind small traits (test here with fakes)
-- `crates/app`: the Windows app (egui, tray, WinRT Bluetooth, Windows audio settings)
+- `crates/app`: the Windows app (Tauri 2 window, tray, WinRT Bluetooth, Windows audio settings).
+  `src/bridge.rs` is all the window sees (a Snapshot) and may ask for (Actions); test there
+- `crates/app/ui`: the window's UI (React, Tailwind CSS, shadcn/ui, Motion). Words come from
+  `crates/app/src/i18n.rs` via the generated `ui/src/strings.json`
 
 Checks: `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo test --workspace`. Type-check the Windows-only code from Linux with
-`cargo check -p earmate --target x86_64-pc-windows-gnu`. Try the UI with `cargo run -p earmate -- --demo`.
+`cargo check -p earmate --target x86_64-pc-windows-gnu`. UI checks, in `crates/app/ui`: `npm test`,
+`npm run build`. After changing strings in `i18n.rs`, run `EARMATE_WRITE_STRINGS=1 cargo test -p earmate i18n`.
+Preview the UI in a browser with `npm run dev`; run the whole app with `npm run tauri dev -- -- -- --demo`.
 Enable the commit hook once per clone: `git config core.hooksPath .githooks`.
 
 ## Agent skills
