@@ -11,3 +11,7 @@ repository = "https://github.com/thuo-huynh/earmate"
 [workspace.dependencies]
 earmate-protocol = { path = "crates/protocol" }
 earmate-core = { path = "crates/core" }
+
+[profile.release]
+strip = true
+lto = "thin"
