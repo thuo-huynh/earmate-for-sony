@@ -143,7 +143,7 @@ pub fn switch(ui: &mut Ui, p: &Palette, on: &mut bool, label: &str, on_word: &st
 /// A row with a title, a short explanation (or the technical name) and a switch on the right.
 pub fn switch_row(ui: &mut Ui, p: &Palette, on: &mut bool, title: &str, desc: &str, on_word: &str, off_word: &str) -> bool {
     let mut changed = false;
-    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+    ui.horizontal(|ui| {
         ui.vertical(|ui| {
             ui.set_width((ui.available_width() - 110.0).max(120.0));
             ui.label(egui::RichText::new(title).strong());
