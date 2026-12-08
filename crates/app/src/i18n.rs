@@ -190,7 +190,8 @@ mod tests {
         if std::env::var_os("EARMATE_WRITE_STRINGS").is_some() {
             std::fs::write(&path, &text).unwrap();
         }
-        let on_disk = std::fs::read_to_string(&path).unwrap_or_default();
+        // Git on Windows may check the file out with CRLF line endings.
+        let on_disk = std::fs::read_to_string(&path).unwrap_or_default().replace("\r\n", "\n");
         assert!(on_disk == text, "ui/src/strings.json is stale: run EARMATE_WRITE_STRINGS=1 cargo test -p earmate i18n");
     }
 }
