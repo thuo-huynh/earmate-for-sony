@@ -1,0 +1,8 @@
+[package]
+name = "earmate-protocol"
+description = "Framing and commands for the Sony headphone control protocol (v1 and v2)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
