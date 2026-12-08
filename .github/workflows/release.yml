@@ -16,10 +16,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crates/app/ui/package-lock.json
+      - name: Build the UI
+        working-directory: crates/app/ui
+        run: |
+          npm ci
+          npm test
+          npm run build
       - name: Test
         run: cargo test --workspace
       - name: Build
-        run: cargo build --release -p earmate
+        run: cargo build --release -p earmate --features custom-protocol
       - name: Package zip
         shell: pwsh
         run: |

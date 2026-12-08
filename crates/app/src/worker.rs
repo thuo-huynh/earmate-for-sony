@@ -38,6 +38,7 @@ pub struct Shared {
     pub last_error: Option<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cmd {
     Connect(String),
     Retry,

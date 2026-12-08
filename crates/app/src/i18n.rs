@@ -12,6 +12,10 @@ macro_rules! strings {
 
         #[cfg(test)]
         pub fn all(s: &Strings) -> Vec<&'static str> { vec![$(s.$key,)*] }
+
+        /// Every string by its key, for the web UI.
+        #[cfg(test)]
+        pub fn pairs(s: &Strings) -> Vec<(&'static str, &'static str)> { vec![$((stringify!($key), s.$key),)*] }
     };
 }
 
@@ -128,6 +132,21 @@ strings! {
     welcome3_yes_sub: "Khuyên dùng", "Recommended";
     welcome3_no: "Không, để sau", "No, maybe later";
     welcome3_no_sub: "Bật lại bất cứ lúc nào", "Turn it on any time";
+    nav_home: "Trang chủ", "Home";
+    nav_sound: "Âm thanh", "Sound";
+    switch_device: "Đổi tai nghe", "Switch headphones";
+    reset: "Đặt lại", "Reset";
+    sound_saved_on_device: "Thay đổi được lưu vào tai nghe", "Changes are saved to the headphones";
+    mic_label: "Micro", "Microphone";
+    music_label: "Nhạc", "Music";
+    music_kept: "Stereo, giữ nguyên âm lượng", "Stereo, full volume";
+    music_normal: "Windows xử lý như bình thường", "Windows handles it as usual";
+    version: "Phiên bản", "Version";
+    source_code: "Mã nguồn trên GitHub", "Source code on GitHub";
+    show_welcome: "Xem lại phần giới thiệu", "Show the welcome again";
+    minimize: "Thu nhỏ", "Minimize";
+    maximize: "Phóng to", "Maximize";
+    close: "Đóng", "Close";
     tray_open: "Mở Earmate", "Open Earmate";
     tray_quit: "Thoát", "Quit";
     toast_meeting_title: "Đã bật Chế độ họp", "Meeting Mode is on";
@@ -155,5 +174,23 @@ mod tests {
         assert_eq!(VI.band_names.split('|').count(), 6);
         assert_eq!(EN.band_names.split('|').count(), 6);
         assert!(VI.toast_battery_body.contains("{}") && EN.toast_battery_body.contains("{}"));
+        let keys: Vec<_> = pairs(&EN).into_iter().map(|(k, _)| k).collect();
+        assert_eq!(keys, pairs(&VI).into_iter().map(|(k, _)| k).collect::<Vec<_>>());
+        assert!(keys.contains(&"meeting") && keys.len() == all(&EN).len());
+    }
+
+    /// The web UI reads `ui/src/strings.json`, made from the strings above. Regenerate it with
+    /// `EARMATE_WRITE_STRINGS=1 cargo test -p earmate i18n`.
+    #[test]
+    fn ui_strings_file_is_up_to_date() {
+        let table = |s: &Strings| pairs(s).into_iter().map(|(k, v)| (k.to_owned(), serde_json::Value::from(v))).collect();
+        let json = serde_json::json!({ "vi": serde_json::Value::Object(table(&VI)), "en": serde_json::Value::Object(table(&EN)) });
+        let text = serde_json::to_string_pretty(&json).unwrap() + "\n";
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("ui/src/strings.json");
+        if std::env::var_os("EARMATE_WRITE_STRINGS").is_some() {
+            std::fs::write(&path, &text).unwrap();
+        }
+        let on_disk = std::fs::read_to_string(&path).unwrap_or_default();
+        assert!(on_disk == text, "ui/src/strings.json is stale: run EARMATE_WRITE_STRINGS=1 cargo test -p earmate i18n");
     }
 }

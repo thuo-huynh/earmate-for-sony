@@ -329,12 +329,6 @@ pub fn notify(title: &str, body: &str) {
     })();
 }
 
-/// Segoe UI, which covers Vietnamese and matches the rest of Windows.
-pub fn system_font() -> Option<Vec<u8>> {
-    let windir = std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into());
-    std::fs::read(format!(r"{windir}\Fonts\segoeui.ttf")).ok()
-}
-
 #[allow(dead_code)]
 fn _assert_interfaces() {
     let _ = IPolicyConfig::IID;

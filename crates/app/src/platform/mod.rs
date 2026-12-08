@@ -53,13 +53,6 @@ mod other {
         eprintln!("[notification] {title}: {body}");
     }
 
-    /// Development builds on Linux: a font with Vietnamese glyphs, if one is installed.
-    pub fn system_font() -> Option<Vec<u8>> {
-        ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/TTF/DejaVuSans.ttf"]
-            .iter()
-            .find_map(|p| std::fs::read(p).ok())
-    }
-
     struct NoAudio;
 
     impl AudioSystem for NoAudio {

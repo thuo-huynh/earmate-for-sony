@@ -1,176 +1,124 @@
-//! The notification-area icon. Menu clicks are handled on the event-loop thread right away,
-//! because eframe stops calling `update` while the window is hidden.
-
-use std::path::PathBuf;
-use std::sync::mpsc::Sender;
+//! The notification-area icon: quick sound modes, Meeting Mode, open and quit. It keeps working
+//! while the window is hidden.
 
 use earmate_core::device::Change;
 use earmate_core::protocol::SoundMode;
 use earmate_core::settings::Language;
-use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem};
-use tray_icon::{MouseButton, TrayIcon, TrayIconBuilder, TrayIconEvent};
+use tauri::image::Image;
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, Wry};
 
-use crate::i18n;
-use crate::worker::{self, Cmd, Connected, SettingsRef, SharedRef};
+use crate::bridge::{Snapshot, SoundModeView};
+use crate::{i18n, worker::Cmd, App, TITLE};
 
-pub const WINDOW_TITLE: &str = crate::TITLE;
-
-pub struct Tray {
-    icon: TrayIcon,
-    items: Items,
-    tooltip: std::cell::RefCell<String>,
-}
+const TRAY: &str = "main";
 
 struct Items {
-    open: MenuItem,
-    nc: MenuItem,
-    ambient: MenuItem,
-    off: MenuItem,
-    meeting: CheckMenuItem,
-    quit: MenuItem,
+    open: MenuItem<Wry>,
+    nc: MenuItem<Wry>,
+    ambient: MenuItem<Wry>,
+    off: MenuItem<Wry>,
+    meeting: CheckMenuItem<Wry>,
+    quit: MenuItem<Wry>,
 }
 
-impl Tray {
-    pub fn new(
-        ctx: &eframe::egui::Context,
-        settings: SettingsRef,
-        settings_path: PathBuf,
-        shared: SharedRef,
-        cmd: Sender<Cmd>,
-    ) -> Result<Self, Box<dyn std::error::Error>> {
-        let lang = settings.lock().unwrap().language;
-        let t = i18n::get(lang);
-        let items = Items {
-            open: MenuItem::new(t.tray_open, true, None),
-            nc: MenuItem::new(t.nc, true, None),
-            ambient: MenuItem::new(t.ambient, true, None),
-            off: MenuItem::new(t.off, true, None),
-            meeting: CheckMenuItem::new(t.meeting, true, settings.lock().unwrap().meeting.enabled, None),
-            quit: MenuItem::new(t.tray_quit, true, None),
-        };
-        let menu = Menu::new();
-        menu.append_items(&[
+pub fn create(handle: &AppHandle, lang: Language) -> tauri::Result<()> {
+    let t = i18n::get(lang);
+    let meeting_on = handle.state::<App>().settings.lock().unwrap().meeting.enabled;
+    let items = Items {
+        open: MenuItem::with_id(handle, "open", t.tray_open, true, None::<&str>)?,
+        nc: MenuItem::with_id(handle, "nc", t.nc, true, None::<&str>)?,
+        ambient: MenuItem::with_id(handle, "ambient", t.ambient, true, None::<&str>)?,
+        off: MenuItem::with_id(handle, "off", t.off, true, None::<&str>)?,
+        meeting: CheckMenuItem::with_id(handle, "meeting", t.meeting, true, meeting_on, None::<&str>)?,
+        quit: MenuItem::with_id(handle, "quit", t.tray_quit, true, None::<&str>)?,
+    };
+    let menu = Menu::with_items(
+        handle,
+        &[
             &items.open,
-            &PredefinedMenuItem::separator(),
+            &PredefinedMenuItem::separator(handle)?,
             &items.nc,
             &items.ambient,
             &items.off,
-            &PredefinedMenuItem::separator(),
+            &PredefinedMenuItem::separator(handle)?,
             &items.meeting,
-            &PredefinedMenuItem::separator(),
+            &PredefinedMenuItem::separator(handle)?,
             &items.quit,
-        ])?;
-        let icon = TrayIconBuilder::new()
-            .with_menu(Box::new(menu))
-            .with_menu_on_left_click(false)
-            .with_tooltip(WINDOW_TITLE)
-            .with_icon(tray_icon::Icon::from_rgba(crate::icon::rgba(32), 32, 32)?)
-            .build()?;
-
-        let ids = Ids {
-            open: items.open.id().clone(),
-            nc: items.nc.id().clone(),
-            ambient: items.ambient.id().clone(),
-            off: items.off.id().clone(),
-            meeting: items.meeting.id().clone(),
-            quit: items.quit.id().clone(),
-        };
-        let menu_ctx = ctx.clone();
-        let menu_settings = settings.clone();
-        MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
-            let id = e.id;
-            if id == ids.open {
-                show_window(&menu_ctx);
-            } else if id == ids.quit {
-                worker::end_meeting(&menu_settings, &settings_path);
-                std::process::exit(0);
-            } else if id == ids.meeting {
-                let mut s = menu_settings.lock().unwrap();
-                s.meeting.enabled = !s.meeting.enabled;
-                let _ = s.save(&settings_path);
-                drop(s);
-                menu_ctx.request_repaint();
-            } else {
-                let current = shared.lock().unwrap().device.as_ref().and_then(|d| d.state.sound_mode);
-                let mode = if id == ids.nc {
-                    SoundMode::NoiseCancelling
-                } else if id == ids.off {
-                    SoundMode::Off
-                } else if id == ids.ambient {
-                    match current {
-                        Some(m @ SoundMode::Ambient { .. }) => m,
-                        _ => SoundMode::Ambient { level: 10, voice: false },
-                    }
-                } else {
-                    return;
-                };
-                let _ = cmd.send(Cmd::Change(Change::SoundMode(mode)));
+        ],
+    )?;
+    TrayIconBuilder::with_id(TRAY)
+        .icon(Image::new_owned(crate::icon::rgba(32), 32, 32))
+        .tooltip(TITLE)
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|handle, event| on_menu(handle, event.id().as_ref()))
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                crate::show_window(tray.app_handle());
             }
-        })));
-        let click_ctx = ctx.clone();
-        TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| {
-            if let TrayIconEvent::DoubleClick { button: MouseButton::Left, .. } | TrayIconEvent::Click { button: MouseButton::Left, .. } = e
-            {
-                show_window(&click_ctx);
-            }
-        }));
-        Ok(Self { icon, items, tooltip: std::cell::RefCell::new(WINDOW_TITLE.to_owned()) })
-    }
+        })
+        .build(handle)?;
+    handle.manage(items);
+    Ok(())
+}
 
-    pub fn set_language(&self, lang: Language) {
-        let t = i18n::get(lang);
-        self.items.open.set_text(t.tray_open);
-        self.items.nc.set_text(t.nc);
-        self.items.ambient.set_text(t.ambient);
-        self.items.off.set_text(t.off);
-        self.items.meeting.set_text(t.meeting);
-        self.items.quit.set_text(t.tray_quit);
-    }
-
-    /// Keeps the Meeting Mode tick in step with the window and Welcome.
-    pub fn set_meeting(&self, on: bool) {
-        if self.items.meeting.is_checked() != on {
-            self.items.meeting.set_checked(on);
+fn on_menu(handle: &AppHandle, id: &str) {
+    let app = handle.state::<App>();
+    let current = app.snapshot().and_then(|s| s.device.and_then(|d| d.sound_mode));
+    let mode = match id {
+        "open" => return crate::show_window(handle),
+        "quit" => return crate::quit(handle),
+        "meeting" => {
+            let mut s = app.settings.lock().unwrap();
+            s.meeting.enabled = !s.meeting.enabled;
+            let _ = s.save(&app.settings_path);
+            drop(s);
+            return crate::publish(handle);
         }
-    }
-
-    /// Shows the device name and battery on hover.
-    pub fn update_tooltip(&self, device: Option<&Connected>) {
-        let text = match device {
-            None => WINDOW_TITLE.to_owned(),
-            Some(d) => match d.state.battery.lowest() {
-                Some(p) => format!("{} · {p}%", d.name),
-                None => d.name.clone(),
-            },
-        };
-        if *self.tooltip.borrow() != text {
-            let _ = self.icon.set_tooltip(Some(text.as_str()));
-            *self.tooltip.borrow_mut() = text;
-        }
+        "nc" => SoundMode::NoiseCancelling,
+        "off" => SoundMode::Off,
+        "ambient" => match current {
+            Some(SoundModeView::Ambient { level, voice }) => SoundMode::Ambient { level, voice },
+            _ => SoundMode::Ambient { level: 10, voice: false },
+        },
+        _ => return,
+    };
+    if let Some(h) = app.handles.get() {
+        let _ = h.cmd.send(Cmd::Change(Change::SoundMode(mode)));
     }
 }
 
-struct Ids {
-    open: MenuId,
-    nc: MenuId,
-    ambient: MenuId,
-    off: MenuId,
-    meeting: MenuId,
-    quit: MenuId,
+pub fn set_language(handle: &AppHandle, lang: Language) {
+    let Some(items) = handle.try_state::<Items>() else { return };
+    let t = i18n::get(lang);
+    let _ = items.open.set_text(t.tray_open);
+    let _ = items.nc.set_text(t.nc);
+    let _ = items.ambient.set_text(t.ambient);
+    let _ = items.off.set_text(t.off);
+    let _ = items.meeting.set_text(t.meeting);
+    let _ = items.quit.set_text(t.tray_quit);
 }
 
-/// Brings the window back. Uses Win32 directly because a hidden eframe window gets no frames
-/// to process viewport commands in.
-fn show_window(ctx: &eframe::egui::Context) {
-    use windows::core::HSTRING;
-    use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, SetForegroundWindow, ShowWindow, SW_RESTORE, SW_SHOW};
-    unsafe {
-        if let Ok(hwnd) = FindWindowW(None, &HSTRING::from(WINDOW_TITLE)) {
-            let _ = ShowWindow(hwnd, SW_SHOW);
-            let _ = ShowWindow(hwnd, SW_RESTORE);
-            let _ = SetForegroundWindow(hwnd);
+/// Keeps the Meeting Mode tick and the hover text (device and lowest battery) up to date.
+pub fn update(handle: &AppHandle, s: &Snapshot) {
+    if let Some(items) = handle.try_state::<Items>() {
+        if items.meeting.is_checked().ok() != Some(s.settings.meeting.enabled) {
+            let _ = items.meeting.set_checked(s.settings.meeting.enabled);
         }
     }
-    ctx.send_viewport_cmd(eframe::egui::ViewportCommand::Visible(true));
-    ctx.request_repaint();
+    if let Some(tray) = handle.tray_by_id(TRAY) {
+        let _ = tray.set_tooltip(Some(tooltip(s)));
+    }
+}
+
+fn tooltip(s: &Snapshot) -> String {
+    let Some(d) = &s.device else { return TITLE.to_owned() };
+    let b = &d.battery;
+    let lowest = [b.single, b.left, b.right].into_iter().flatten().filter_map(|l| l.percent).min();
+    match lowest {
+        Some(p) => format!("{} · {p}%", d.name),
+        None => d.name.clone(),
+    }
 }
