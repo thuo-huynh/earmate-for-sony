@@ -1,0 +1,44 @@
+[package]
+name = "earmate"
+description = "Earmate for Sony: set up Sony headphones on Windows and keep music loud during meetings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "earmate"
+path = "src/main.rs"
+
+[dependencies]
+earmate-core.workspace = true
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "glow"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[target.'cfg(windows)'.dependencies]
+tray-icon = "0.28"
+winreg = "0.56"
+windows-core = "0.101"
+windows = { version = "0.101", features = [
+    "Foundation",
+    "Foundation_Collections",
+    "Devices_Bluetooth",
+    "Devices_Bluetooth_Rfcomm",
+    "Devices_Enumeration",
+    "Networking",
+    "Networking_Sockets",
+    "Storage_Streams",
+    "ApplicationModel",
+    "ApplicationModel_Activation",
+    "UI_Notifications",
+    "Data_Xml_Dom",
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_Devices_Properties",
+    "Win32_UI_WindowsAndMessaging",
+] }

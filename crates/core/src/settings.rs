@@ -82,8 +82,7 @@ mod tests {
     fn round_trips_and_tolerates_bad_files() {
         let dir = std::env::temp_dir().join(format!("earmate-test-{}", std::process::id()));
         let path = dir.join("settings.json");
-        let mut s = Settings::default();
-        s.language = Language::English;
+        let mut s = Settings { language: Language::English, ..Default::default() };
         s.meeting.meeting_mic = Some("mic".into());
         s.save(&path).unwrap();
         assert_eq!(Settings::load(&path), s);

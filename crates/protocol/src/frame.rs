@@ -98,7 +98,7 @@ impl Frame {
         out.push(START);
         for b in body {
             match b {
-                0x3C | 0x3D | 0x3E => {
+                0x3C..=0x3E => {
                     out.push(ESCAPE);
                     out.push(b & 0xEF);
                 }
@@ -120,7 +120,7 @@ impl Frame {
             if b == ESCAPE {
                 let &next = iter.next().ok_or(FrameError::BadEscape)?;
                 match next {
-                    0x2C | 0x2D | 0x2E => body.push(next | 0x10),
+                    0x2C..=0x2E => body.push(next | 0x10),
                     _ => return Err(FrameError::BadEscape),
                 }
             } else {

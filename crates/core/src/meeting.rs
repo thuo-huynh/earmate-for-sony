@@ -130,7 +130,8 @@ impl MeetingMode {
     }
 
     fn start(&mut self, settings: &MeetingSettings, audio: &mut dyn AudioSystem) -> std::io::Result<()> {
-        let mut saved = Saved { ducking: None, call_mic: None };
+        // Record each change as soon as it is made, so a later failure still restores it.
+        let saved = self.saved.insert(Saved { ducking: None, call_mic: None });
         if settings.keep_volume {
             let current = audio.ducking()?;
             if current != Ducking::DoNothing {
@@ -146,7 +147,6 @@ impl MeetingMode {
                 saved.call_mic = current;
             }
         }
-        self.saved = Some(saved);
         Ok(())
     }
 
@@ -177,6 +177,7 @@ mod tests {
         call_mic: Option<String>,
         mics: Vec<Mic>,
         writes: usize,
+        fail_mic_switch: bool,
     }
 
     impl FakeAudio {
@@ -189,6 +190,7 @@ mod tests {
                     Mic { id: "laptop".into(), name: "Microphone Array".into(), is_headset: false },
                 ],
                 writes: 0,
+                fail_mic_switch: false,
             }
         }
     }
@@ -209,6 +211,9 @@ mod tests {
             Ok(self.call_mic.clone())
         }
         fn set_call_mic(&mut self, id: &str) -> std::io::Result<()> {
+            if self.fail_mic_switch {
+                return Err(std::io::Error::other("mic switch refused"));
+            }
             self.call_mic = Some(id.into());
             self.writes += 1;
             Ok(())
@@ -217,6 +222,20 @@ mod tests {
 
     fn settings() -> MeetingSettings {
         MeetingSettings { meeting_mic: Some("laptop".into()), ..Default::default() }
+    }
+
+    #[test]
+    fn a_failed_mic_switch_still_remembers_the_ducking_it_changed() {
+        let mut audio = FakeAudio::new();
+        audio.fail_mic_switch = true;
+        let mut mm = MeetingMode::default();
+        assert!(mm.update(&settings(), true, &mut audio).is_err());
+        assert_eq!(audio.ducking, Ducking::DoNothing);
+        assert!(mm.is_active(), "something was changed, so there is something to restore");
+        audio.fail_mic_switch = false;
+        mm.end(&mut audio).unwrap();
+        assert_eq!(audio.ducking, Ducking::Reduce80);
+        assert_eq!(audio.call_mic.as_deref(), Some("headset"), "the mic was never changed");
     }
 
     #[test]

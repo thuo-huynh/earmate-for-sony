@@ -316,3 +316,13 @@ mod tests {
         assert!(s.poll(Duration::from_millis(1)).unwrap().is_empty());
     }
 }
+
+impl<T: Transport + ?Sized> Transport for Box<T> {
+    fn send(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        (**self).send(bytes)
+    }
+
+    fn recv(&mut self, timeout: Duration) -> std::io::Result<Option<Vec<u8>>> {
+        (**self).recv(timeout)
+    }
+}

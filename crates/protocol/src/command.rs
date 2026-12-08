@@ -243,7 +243,7 @@ pub struct ReplyKey {
 impl ReplyKey {
     pub fn matches(&self, payload: &[u8]) -> bool {
         payload.first() == Some(&self.command)
-            && self.sub.map_or(true, |s| payload.get(1) == Some(&s))
+            && self.sub.is_none_or(|s| payload.get(1) == Some(&s))
     }
 }
 
@@ -605,7 +605,7 @@ mod tests {
         for len in 0..12 {
             for cmd in 0..=255u8 {
                 let mut p = vec![cmd];
-                p.extend(std::iter::repeat(0xFF).take(len));
+                p.extend(std::iter::repeat_n(0xFF, len));
                 let _ = parse(&p, V1);
                 let _ = parse(&p, V2);
             }
