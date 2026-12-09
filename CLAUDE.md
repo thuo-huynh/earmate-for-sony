@@ -17,6 +17,10 @@ Checks: `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warning
 Preview the UI in a browser with `npm run dev`; run the whole app with `npm run tauri dev -- -- -- --demo`.
 Enable the commit hook once per clone: `git config core.hooksPath .githooks`.
 
+Releases: bump the version in `Cargo.toml`, `crates/app/ui/package.json` and `packaging/AppxManifest.xml`,
+write `docs/releases/vX.Y.Z.md` (what changed, in plain words), merge, then push the `vX.Y.Z` tag.
+CI attaches the exe and MSIX and uses that file plus `docs/releases/how-to-run.md` as the notes.
+
 ## Agent skills
 
 ### Issue tracker
