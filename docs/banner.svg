@@ -1,24 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0e0f13"/>
-      <stop offset="0.55" stop-color="#1b2150"/>
-      <stop offset="1" stop-color="#4a5bd9"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0.82" cy="0.3" r="0.5">
-      <stop offset="0" stop-color="#7b8cff" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#7b8cff" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="1280" height="320" rx="24" fill="url(#bg)"/>
-  <rect width="1280" height="320" rx="24" fill="url(#glow)"/>
+  <rect width="1280" height="320" rx="24" fill="#0a0c11"/>
+  <rect x="0.5" y="0.5" width="1279" height="319" rx="24" fill="none" stroke="#232836"/>
   <g transform="translate(96 96)">
-    <rect width="128" height="128" rx="36" fill="#4a5bd9" stroke="#7b8cff" stroke-width="2"/>
-    <rect x="38" y="32" width="16" height="64" fill="#fff"/>
-    <rect x="38" y="32" width="54" height="14" fill="#fff"/>
-    <rect x="38" y="57" width="44" height="14" fill="#fff"/>
-    <rect x="38" y="82" width="54" height="14" fill="#fff"/>
+    <rect width="128" height="128" rx="36" fill="#7b74ff"/>
+    <g fill="none" stroke="#0a0c11" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M30 78v-12a34 34 0 0 1 68 0v12"/>
+      <path d="M30 78h14v24H30zM84 78h14v24H84z"/>
+    </g>
   </g>
-  <text x="272" y="168" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="700" fill="#f4f5f8">Earmate <tspan font-weight="400" fill="#b4b8c7">for Sony</tspan></text>
-  <text x="276" y="220" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" fill="#c5cbff">Sony headphone settings on Windows · music stays loud in meetings</text>
+  <text x="272" y="160" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="700" fill="#eef1f6">Earmate <tspan font-weight="400" fill="#8a93a6">for Sony</tspan></text>
+  <text x="276" y="210" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" fill="#b6bdcc">Sony headphone settings on Windows · music stays loud in meetings</text>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">
+    <rect x="276" y="236" width="138" height="36" rx="18" fill="#232058" stroke="#7b74ff"/>
+    <text x="345" y="260" text-anchor="middle" fill="#c9c6ff">Block noise</text>
+    <rect x="426" y="236" width="170" height="36" rx="18" fill="#12261e"/>
+    <circle cx="448" cy="254" r="5" fill="#3ddc97"/>
+    <text x="520" y="260" text-anchor="middle" fill="#3ddc97">Meeting Mode</text>
+    <rect x="608" y="236" width="122" height="36" rx="18" fill="#1e2230"/>
+    <text x="669" y="260" text-anchor="middle" fill="#b6bdcc">EQ · DSEE</text>
+  </g>
 </svg>
