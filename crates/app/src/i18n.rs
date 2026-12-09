@@ -51,6 +51,9 @@ strings! {
     meeting_active: "Đang hoạt động: có app đang dùng mic, nhạc giữ nguyên", "Active: an app is using a mic, music stays as is";
     meeting_waiting: "Đang chờ: sẽ tự bật khi có cuộc họp", "Waiting: turns on when a meeting starts";
     meeting_off: "Đang tắt", "Off";
+    music_label: "Nhạc", "Music";
+    music_kept: "Stereo, giữ nguyên âm lượng", "Stereo, full volume";
+    music_normal: "Windows xử lý như bình thường", "Windows handles it as usual";
     customize: "Tùy chỉnh", "Customize";
     auto_on: "Tự bật khi có app dùng mic", "Turn on when an app uses a mic";
     auto_on_desc: "Không cần nhớ bật tay trước mỗi cuộc họp", "No need to remember before each meeting";

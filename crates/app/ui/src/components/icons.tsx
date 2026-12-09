@@ -21,6 +21,9 @@ export const Logo = (p: SVGProps<SVGSVGElement>) => (
 export const More = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base({ width: 18, height: 18, ...p })}><circle cx="5" cy="12" r="1.3" fill="currentColor" /><circle cx="12" cy="12" r="1.3" fill="currentColor" /><circle cx="19" cy="12" r="1.3" fill="currentColor" /></svg>
 );
+export const Minimize = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base({ width: 18, height: 18, ...p })}><path d="M6 12h12" /></svg>
+);
 export const Power = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base({ width: 18, height: 18, ...p })}><path d="M12 3v8" /><path d="M6.4 6.6a8 8 0 1 0 11.2 0" /></svg>
 );

@@ -6,7 +6,7 @@ import { DevicePicture, Dot } from "../components/device";
 import { useT } from "../lib/i18n";
 import { cn } from "../lib/cn";
 import { useApp } from "../state";
-import { TitleBar } from "./Shell";
+import { MinimizeButton, TitleBar } from "./Shell";
 
 export function Welcome() {
   const t = useT();
@@ -28,7 +28,7 @@ export function Welcome() {
 
   return (
     <div className="flex h-full flex-col">
-      <TitleBar />
+      <TitleBar><MinimizeButton /></TitleBar>
       <main className="flex flex-1 items-center justify-center p-6">
         <div className="flex w-full max-w-[620px] flex-col gap-[22px]">
           <div className="flex items-center gap-2.5">
