@@ -86,6 +86,10 @@ _Avoid_: Shortcut (in code), keybinding
 
 ## App
 
+**App Icon**:
+Earmate's mark: a violet rounded square with dark outlined headphones, the same on the exe, taskbar, tray, Start tiles, banner and title bar.
+_Avoid_: Logo (in code, except the title bar's `Logo`), favicon
+
 **Tray Battery**:
 The battery number drawn on the tray icon: the lower of the two earbuds (or the single level), never the case.
 _Avoid_: Battery badge, tray percent
