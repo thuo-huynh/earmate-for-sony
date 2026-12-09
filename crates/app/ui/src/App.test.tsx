@@ -127,3 +127,53 @@ test("while headphones are connected, the Devices card shows switching progress 
   expect(within(devices).getByText(/Connecting.*WH-1000XM5/)).toBeInTheDocument();
   expect(within(devices).getByRole("status")).toHaveTextContent("Couldn't connect");
 });
+
+test("the ⋯ menu can be used with the keyboard alone", async () => {
+  const backend = start();
+  const minimized: string[] = [];
+  backend.window = (c) => void minimized.push(c);
+  const more = await screen.findByRole("button", { name: "More options" });
+  more.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  expect(screen.getByRole("menuitem", { name: "Switch headphones" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+  expect(screen.getByRole("menuitem", { name: "Source code on GitHub" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveFocus();
+  await userEvent.keyboard("{End}");
+  expect(screen.getByRole("menuitem", { name: "Source code on GitHub" })).toHaveFocus();
+  await userEvent.keyboard("{Home}{ArrowDown}{ArrowDown}{Enter}");
+  expect(minimized).toEqual(["minimize"]);
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  expect(more).toHaveFocus();
+  // Escape closes the menu and gives focus back to the ⋯ button.
+  await userEvent.keyboard("{ArrowDown}");
+  expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  expect(more).toHaveFocus();
+});
+
+test("the Welcome screen can be minimized", async () => {
+  const s = demoSnapshot();
+  s.settings.welcomed = false;
+  const backend = start(s);
+  const commands: string[] = [];
+  backend.window = (c) => void commands.push(c);
+  await userEvent.click(await screen.findByRole("button", { name: "Minimize" }));
+  expect(commands).toEqual(["minimize"]);
+});
+
+test("Meeting Mode says what happens to music", async () => {
+  const s = demoSnapshot();
+  start(s);
+  expect(await screen.findByText("Music: Windows handles it as usual")).toBeInTheDocument();
+});
+
+test("while a meeting is on, Meeting Mode says music stays stereo at full volume", async () => {
+  const s = { ...demoSnapshot(), meetingActive: true };
+  start(s);
+  expect(await screen.findByText("Music: Stereo, full volume")).toBeInTheDocument();
+});

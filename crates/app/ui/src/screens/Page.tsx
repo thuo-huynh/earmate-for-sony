@@ -277,9 +277,12 @@ function MeetingSection() {
         <Switch aria-label={t.meeting} checked={m.enabled} onCheckedChange={(enabled) => set({ enabled })} />
       </div>
       <div className="mt-3 flex items-center justify-between gap-3 pl-[54px]">
-        <span aria-live="polite" className={cn("flex items-center gap-1.5 text-xs", m.enabled ? "text-ok" : "text-muted")}>
-          <Dot className={cn("shrink-0", active && "animate-pulse")} />{status}
-        </span>
+        <div aria-live="polite" className="flex min-w-0 flex-col gap-1 text-xs">
+          <span className={cn("flex items-center gap-1.5", m.enabled ? "text-ok" : "text-muted")}>
+            <Dot className={cn("shrink-0", active && "animate-pulse")} />{status}
+          </span>
+          <span className="text-muted">{`${t.music_label}: ${active ? t.music_kept : t.music_normal}`}</span>
+        </div>
         <button
           aria-expanded={open}
           onClick={() => setOpen(!open)}
