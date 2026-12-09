@@ -18,7 +18,7 @@ use windows::Storage::Streams::{DataReader, DataWriter, InputStreamOptions};
 use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::Media::Audio::{
     eCapture, eCommunications, AudioSessionStateActive, ERole, IAudioSessionControl2, IAudioSessionManager2, IMMDeviceEnumerator,
-    MMDeviceEnumerator, DEVICE_STATE_ACTIVE,
+    MMDeviceEnumerator, DEVICE_STATE, DEVICE_STATE_ACTIVE, DEVICE_STATE_DISABLED,
 };
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED, STGM_READ};
 use windows::Win32::UI::Shell::ShellExecuteW;
@@ -173,6 +173,58 @@ unsafe trait IPolicyConfig: windows::core::IUnknown {
     fn get_property_value(&self) -> windows::core::HRESULT;
     fn set_property_value(&self) -> windows::core::HRESULT;
     fn set_default_endpoint(&self, device_id: PCWSTR, role: ERole) -> windows::core::HRESULT;
+    /// What "Don't allow" / "Disable" in Sound settings calls. `visible` is a Win32 BOOL.
+    fn set_endpoint_visibility(&self, device_id: PCWSTR, visible: i32) -> windows::core::HRESULT;
+}
+
+fn policy_config() -> std::io::Result<IPolicyConfig> {
+    ensure_com();
+    unsafe {
+        let policy: windows::core::IUnknown = CoCreateInstance(&CLSID_POLICY_CONFIG, None, CLSCTX_ALL).map_err(io_err)?;
+        policy.cast().map_err(io_err)
+    }
+}
+
+fn is_headset_mic(id: &str, name: &str) -> bool {
+    let lower = name.to_lowercase();
+    lower.contains("hands-free") || lower.contains("headset") || id.contains("BTHHFENUM")
+}
+
+/// The Bluetooth headset mics, enabled or not, as (endpoint id, enabled).
+fn headset_mics() -> std::io::Result<Vec<(String, bool)>> {
+    let e = enumerator()?;
+    let mut out = Vec::new();
+    unsafe {
+        let coll = e.EnumAudioEndpoints(eCapture, DEVICE_STATE(DEVICE_STATE_ACTIVE.0 | DEVICE_STATE_DISABLED.0)).map_err(io_err)?;
+        for i in 0..coll.GetCount().map_err(io_err)? {
+            let dev = coll.Item(i).map_err(io_err)?;
+            let id = dev.GetId().map_err(io_err)?;
+            let id_s = id.to_string().unwrap_or_default();
+            windows::Win32::System::Com::CoTaskMemFree(Some(id.0 as _));
+            let store = dev.OpenPropertyStore(STGM_READ).map_err(io_err)?;
+            let name = store.GetValue(&PKEY_Device_FriendlyName).map(|v| v.to_string()).unwrap_or_default();
+            if is_headset_mic(&id_s, &name) {
+                out.push((id_s, dev.GetState().map_err(io_err)? == DEVICE_STATE_ACTIVE));
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// Whether the headset's own mic is allowed. `None` when there is no headset mic.
+/// While it is off, Bluetooth cannot switch to the hands-free call profile, so music stays stereo.
+pub fn headset_mic_on() -> Option<bool> {
+    let mics = headset_mics().ok()?;
+    (!mics.is_empty()).then(|| mics.iter().any(|(_, on)| *on))
+}
+
+pub fn set_headset_mic(on: bool) -> std::io::Result<()> {
+    let policy = policy_config()?;
+    for (id, _) in headset_mics()? {
+        let wide = HSTRING::from(id);
+        unsafe { policy.set_endpoint_visibility(PCWSTR(wide.as_ptr()), on as i32) }.ok().map_err(io_err)?;
+    }
+    Ok(())
 }
 
 const CLSID_POLICY_CONFIG: GUID = GUID::from_u128(0x870af99c_171d_4f9e_af0d_e63df40c2bc9);
@@ -208,8 +260,7 @@ impl AudioSystem for WindowsAudio {
                 windows::Win32::System::Com::CoTaskMemFree(Some(id.0 as _));
                 let store = dev.OpenPropertyStore(STGM_READ).map_err(io_err)?;
                 let name = store.GetValue(&PKEY_Device_FriendlyName).map(|v| v.to_string()).unwrap_or_default();
-                let lower = name.to_lowercase();
-                let is_headset = lower.contains("hands-free") || lower.contains("headset") || id_s.contains("BTHHFENUM");
+                let is_headset = is_headset_mic(&id_s, &name);
                 out.push(Mic { id: id_s, name, is_headset });
             }
         }
@@ -232,13 +283,8 @@ impl AudioSystem for WindowsAudio {
     }
 
     fn set_call_mic(&mut self, id: &str) -> std::io::Result<()> {
-        ensure_com();
         let wide = HSTRING::from(id);
-        unsafe {
-            let policy: windows::core::IUnknown = CoCreateInstance(&CLSID_POLICY_CONFIG, None, CLSCTX_ALL).map_err(io_err)?;
-            let policy: IPolicyConfig = policy.cast().map_err(io_err)?;
-            policy.set_default_endpoint(PCWSTR(wide.as_ptr()), eCommunications).ok().map_err(io_err)
-        }
+        unsafe { policy_config()?.set_default_endpoint(PCWSTR(wide.as_ptr()), eCommunications) }.ok().map_err(io_err)
     }
 }
 

@@ -302,6 +302,11 @@ function MeetingSection() {
               <Row title={t.keep_volume} sub={t.keep_volume_desc}>
                 <Switch aria-label={t.keep_volume} checked={m.keepVolume} onCheckedChange={(keepVolume) => set({ keepVolume })} />
               </Row>
+              {s.headsetMic !== null && (
+                <Row title={t.headset_mic_on} sub={t.headset_mic_on_desc}>
+                  <Switch aria-label={t.headset_mic_on} checked={s.headsetMic} onCheckedChange={(on) => act({ type: "headsetMic", on })} />
+                </Row>
+              )}
               <div className="flex flex-col gap-2 py-3">
                 <div>
                   <label htmlFor="mic" className="font-medium">{t.meeting_mic}</label>

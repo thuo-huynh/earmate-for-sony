@@ -21,6 +21,7 @@ pub struct Snapshot {
     pub device: Option<DeviceView>,
     pub paired: Vec<PairedView>,
     pub mics: Vec<MicView>,
+    pub headset_mic: Option<bool>,
     pub meeting_active: bool,
     pub last_error: Option<String>,
     pub settings: SettingsView,
@@ -145,6 +146,10 @@ pub enum Action {
         id: String,
     },
     Retry,
+    /// Allows or blocks the Device's own mic in Windows.
+    HeadsetMic {
+        on: bool,
+    },
     Meeting {
         meeting: MeetingView,
     },
@@ -175,6 +180,7 @@ pub struct Effects {
     pub start_with_windows: Option<bool>,
     pub open_uri: Option<&'static str>,
     pub language: Option<Language>,
+    pub headset_mic: Option<bool>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -213,6 +219,7 @@ pub fn snapshot(shared: &Shared, settings: &Settings) -> Snapshot {
                 suggested: Some(&m.id) == suggested.as_ref(),
             })
             .collect(),
+        headset_mic: shared.headset_mic,
         meeting_active: shared.meeting_active,
         last_error: shared.last_error.clone(),
         settings: settings_view(settings),
@@ -334,6 +341,7 @@ pub fn apply(action: Action, settings: &mut Settings) -> Result<Effects, BadActi
         Action::AutoPowerOff { value } => change(Change::AutoPowerOff(lookup(&POWER_OFF, &value)?)),
         Action::Connect { id } => Effects { cmd: Some(Cmd::Connect(id)), ..Effects::default() },
         Action::Retry => Effects { cmd: Some(Cmd::Retry), ..Effects::default() },
+        Action::HeadsetMic { on } => Effects { headset_mic: Some(on), ..Effects::default() },
         Action::Meeting { meeting: m } => {
             settings.meeting =
                 MeetingSettings { enabled: m.enabled, automatic: m.automatic, keep_volume: m.keep_volume, meeting_mic: m.meeting_mic };
@@ -403,7 +411,15 @@ mod tests {
     use serde_json::json;
 
     fn shared() -> Shared {
-        Shared { status: Status::Searching, device: None, paired: Vec::new(), mics: Vec::new(), meeting_active: false, last_error: None }
+        Shared {
+            status: Status::Searching,
+            device: None,
+            paired: Vec::new(),
+            mics: Vec::new(),
+            headset_mic: None,
+            meeting_active: false,
+            last_error: None,
+        }
     }
 
     fn action(v: serde_json::Value) -> Action {
@@ -541,5 +557,13 @@ mod tests {
         let fx = apply(action(json!({"type": "openWindowsSettings", "page": "bluetooth"})), &mut s).unwrap();
         assert_eq!(fx.open_uri, Some("ms-settings:bluetooth"));
         assert!(apply(action(json!({"type": "connect", "id": "x"})), &mut s).unwrap().cmd == Some(Cmd::Connect("x".into())));
+    }
+
+    #[test]
+    fn the_headset_mic_switch_changes_windows_not_settings() {
+        let mut s = Settings::default();
+        let fx = apply(action(json!({"type": "headsetMic", "on": false})), &mut s).unwrap();
+        assert_eq!(fx, Effects { headset_mic: Some(false), ..Effects::default() });
+        assert_eq!(s, Settings::default());
     }
 }

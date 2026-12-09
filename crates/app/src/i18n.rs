@@ -62,6 +62,9 @@ strings! {
     meeting_mic: "Mic dùng khi họp", "Microphone for meetings";
     meeting_mic_desc: "Dùng mic khác để tai nghe giữ được âm thanh stereo", "Use another mic so the headphones stay in stereo";
     mic_unchanged: "Để Windows tự chọn", "Let Windows choose";
+    headset_mic_on: "Dùng mic của tai nghe", "Use the headphones' mic";
+    headset_mic_on_desc: "Tắt để nhạc luôn stereo, nhưng app họp sẽ không nghe được bạn qua tai nghe",
+        "Turn off to keep music in stereo; meeting apps then can't hear you through the headphones";
     headset_mic_warn: "(nhạc sẽ nhỏ và rè)", "(music gets quiet and muffled)";
     meeting_apps: "Hoạt động với Zoom, Microsoft Teams, Google Meet, Discord và mọi app dùng mic.",
         "Works with Zoom, Microsoft Teams, Google Meet, Discord and any app that uses a mic.";

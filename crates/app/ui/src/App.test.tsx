@@ -104,6 +104,13 @@ test("Meeting Mode options open in place", async () => {
   expect(backend.actions.at(-1)).toMatchObject({ type: "meeting", meeting: { keepVolume: false } });
 });
 
+test("the headphones' own mic can be turned off from Meeting Mode", async () => {
+  const backend = start();
+  await userEvent.click(await screen.findByRole("button", { name: "Customize" }));
+  await userEvent.click(screen.getByRole("switch", { name: "Use the headphones' mic" }));
+  expect(backend.actions.at(-1)).toEqual({ type: "headsetMic", on: false });
+});
+
 test("other paired headphones can be connected from the Devices card", async () => {
   const s = demoSnapshot();
   s.paired.push({ id: "xm5", name: "WH-1000XM5", connected: false });

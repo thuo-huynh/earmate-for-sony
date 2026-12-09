@@ -81,6 +81,16 @@ pub fn apply(handle: &AppHandle, action: Action) -> Result<(), String> {
     if let Some(uri) = effects.open_uri {
         platform::open_uri(uri);
     }
+    if let Some(on) = effects.headset_mic {
+        let result = platform::set_headset_mic(on);
+        if let Some(h) = app.handles.get() {
+            let mut s = h.shared.lock().unwrap();
+            s.headset_mic = platform::headset_mic_on();
+            if let Err(e) = result {
+                s.last_error = Some(e.to_string());
+            }
+        }
+    }
     if let Some(lang) = effects.language {
         tray::set_language(handle, lang);
     }
