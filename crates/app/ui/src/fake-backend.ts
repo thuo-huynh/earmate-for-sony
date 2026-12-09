@@ -32,6 +32,7 @@ export function demoSnapshot(): Snapshot {
       { id: "laptop", name: "Laptop microphone", isHeadset: false, suggested: true },
       { id: "bt", name: "WF-C710N Hands-Free", isHeadset: true, suggested: false },
     ],
+    headsetMic: true,
     meetingActive: false,
     lastError: null,
     settings: {
@@ -61,6 +62,7 @@ export function reduce(s: Snapshot, a: Action): Snapshot {
     case "speakToChat": return withDevice({ speakToChat: a.on });
     case "adaptiveVolume": return withDevice({ adaptiveVolume: a.on });
     case "autoPowerOff": return withDevice({ autoPowerOff: a.value });
+    case "headsetMic": return { ...s, headsetMic: a.on };
     case "meeting": return { ...s, settings: { ...s.settings, meeting: a.meeting } };
     case "preferences": {
       const { type: _type, ...prefs } = a;

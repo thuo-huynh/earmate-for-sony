@@ -48,6 +48,8 @@ export type Snapshot = {
   device: Device | null;
   paired: { id: string; name: string; connected: boolean }[];
   mics: { id: string; name: string; isHeadset: boolean; suggested: boolean }[];
+  /** Whether the headphones' own mic is allowed in Windows; null when there is none. */
+  headsetMic: boolean | null;
   meetingActive: boolean;
   lastError: string | null;
   settings: Preferences & { welcomed: boolean; meeting: Meeting };
@@ -63,6 +65,7 @@ export type Action =
   | { type: "autoPowerOff"; value: PowerOffId }
   | { type: "connect"; id: string }
   | { type: "retry" }
+  | { type: "headsetMic"; on: boolean }
   | { type: "meeting"; meeting: Meeting }
   | ({ type: "preferences" } & Preferences)
   | { type: "finishWelcome"; meeting: boolean | null }

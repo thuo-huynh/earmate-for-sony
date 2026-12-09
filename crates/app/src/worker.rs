@@ -34,6 +34,8 @@ pub struct Shared {
     pub device: Option<Connected>,
     pub paired: Vec<PairedDevice>,
     pub mics: Vec<Mic>,
+    /// Whether the Device's own mic is allowed; `None` when Windows has none.
+    pub headset_mic: Option<bool>,
     pub meeting_active: bool,
     pub last_error: Option<String>,
 }
@@ -60,6 +62,7 @@ pub fn start(settings: SettingsRef, settings_path: PathBuf, demo: bool, repaint:
         device: None,
         paired: Vec::new(),
         mics: Vec::new(),
+        headset_mic: None,
         meeting_active: false,
         last_error: None,
     }));
@@ -244,7 +247,10 @@ fn meeting_loop(shared: SharedRef, settings: SettingsRef, path: PathBuf, repaint
     loop {
         if last_mics.elapsed() > Duration::from_secs(30) {
             let mics = audio.microphones().unwrap_or_default();
-            shared.lock().unwrap().mics = mics;
+            let headset_mic = platform::headset_mic_on();
+            let mut s = shared.lock().unwrap();
+            (s.mics, s.headset_mic) = (mics, headset_mic);
+            drop(s);
             last_mics = Instant::now();
             repaint();
         }

@@ -39,6 +39,14 @@ mod other {
         false
     }
 
+    pub fn headset_mic_on() -> Option<bool> {
+        None
+    }
+
+    pub fn set_headset_mic(_on: bool) -> std::io::Result<()> {
+        Ok(())
+    }
+
     pub fn set_start_with_windows(_on: bool) -> std::io::Result<()> {
         Ok(())
     }
