@@ -16,7 +16,10 @@ use windows::Devices::Enumeration::DeviceInformation;
 use windows::Networking::Sockets::StreamSocket;
 use windows::Storage::Streams::{DataReader, DataWriter, InputStreamOptions};
 use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
-use windows::Win32::Media::Audio::{eCapture, eCommunications, ERole, IMMDeviceEnumerator, MMDeviceEnumerator, DEVICE_STATE_ACTIVE};
+use windows::Win32::Media::Audio::{
+    eCapture, eCommunications, AudioSessionStateActive, ERole, IAudioSessionControl2, IAudioSessionManager2, IMMDeviceEnumerator,
+    MMDeviceEnumerator, DEVICE_STATE_ACTIVE,
+};
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED, STGM_READ};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
@@ -239,36 +242,31 @@ impl AudioSystem for WindowsAudio {
     }
 }
 
-const MIC_CONSENT_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone";
-
-/// Whether any app other than Earmate is using a microphone right now. Windows records this per
-/// app: a `LastUsedTimeStop` of 0 means the app is still using it.
+/// Whether any app other than Earmate is recording from a microphone right now: an active capture
+/// session on any mic. (Windows' per-app "last used" registry record went stale on newer builds.)
 pub fn mic_in_use_by_other_apps() -> bool {
-    let Ok(root) = RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(MIC_CONSENT_KEY, KEY_READ) else {
-        return false;
-    };
-    let own = std::env::current_exe().ok().map(|p| p.to_string_lossy().replace('\\', "#").to_lowercase());
-    let in_use = |k: &RegKey| {
-        let start: u64 = k.get_value("LastUsedTimeStart").unwrap_or(0);
-        let stop: u64 = k.get_value("LastUsedTimeStop").unwrap_or(1);
-        start != 0 && stop == 0
-    };
-    for name in root.enum_keys().flatten() {
-        let Ok(k) = root.open_subkey_with_flags(&name, KEY_READ) else { continue };
-        if name == "NonPackaged" {
-            for exe in k.enum_keys().flatten() {
-                if own.as_deref() == Some(exe.to_lowercase().as_str()) {
-                    continue;
-                }
-                if k.open_subkey_with_flags(&exe, KEY_READ).is_ok_and(|e| in_use(&e)) {
-                    return true;
+    capture_session_active().unwrap_or(false)
+}
+
+fn capture_session_active() -> windows::core::Result<bool> {
+    ensure_com();
+    let own = std::process::id();
+    unsafe {
+        let e: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+        let mics = e.EnumAudioEndpoints(eCapture, DEVICE_STATE_ACTIVE)?;
+        for i in 0..mics.GetCount()? {
+            let manager: IAudioSessionManager2 = mics.Item(i)?.Activate(CLSCTX_ALL, None)?;
+            let sessions = manager.GetSessionEnumerator()?;
+            for j in 0..sessions.GetCount()? {
+                let session: IAudioSessionControl2 = sessions.GetSession(j)?.cast()?;
+                let pid = session.GetProcessId().unwrap_or(0);
+                if session.GetState()? == AudioSessionStateActive && pid != own && pid != 0 {
+                    return Ok(true);
                 }
             }
-        } else if !name.to_lowercase().contains("earmate") && in_use(&k) {
-            return true;
         }
     }
-    false
+    Ok(false)
 }
 
 // ---------- Shell ----------
