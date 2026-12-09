@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MotionConfig } from "motion/react";
 import type { Action, Backend, Snapshot } from "./bridge";
 import { I18n, table } from "./lib/i18n";
-import { AppCtx, type View } from "./state";
+import { AppCtx } from "./state";
 import { Shell } from "./screens/Shell";
 import { Welcome } from "./screens/Welcome";
 
@@ -23,7 +23,6 @@ function useDark(theme: Snapshot["settings"]["theme"]) {
 
 export function App({ backend }: { backend: Backend }) {
   const [s, setS] = useState<Snapshot | null>(null);
-  const [view, setView] = useState<View>("home");
   const [welcomeAgain, setWelcomeAgain] = useState(false);
 
   useEffect(() => {
@@ -51,14 +50,14 @@ export function App({ backend }: { backend: Backend }) {
     if (a.type === "finishWelcome") setWelcomeAgain(false);
     void backend.act(a);
   };
-  const ctx = { s, act, go: setView, backend };
+  const ctx = { s, act, backend };
   const welcoming = !s.settings.welcomed || welcomeAgain;
 
   return (
     <MotionConfig reducedMotion="user">
       <I18n.Provider value={t}>
         <AppCtx.Provider value={ctx}>
-          {welcoming ? <Welcome /> : <Shell view={view} onWelcome={() => setWelcomeAgain(true)} />}
+          {welcoming ? <Welcome /> : <Shell onWelcome={() => setWelcomeAgain(true)} />}
         </AppCtx.Provider>
       </I18n.Provider>
     </MotionConfig>

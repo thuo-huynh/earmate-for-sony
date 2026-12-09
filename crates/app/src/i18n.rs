@@ -147,6 +147,15 @@ strings! {
     minimize: "Thu nhỏ", "Minimize";
     maximize: "Phóng to", "Maximize";
     close: "Đóng", "Close";
+    more_menu: "Thêm lựa chọn", "More options";
+    hide_to_tray: "Ẩn xuống khay", "Hide to tray";
+    listening: "Chế độ nghe", "Listening";
+    ambient_level: "Mức nghe xung quanh", "Surroundings level";
+    extras: "Tính năng khác", "More features";
+    devices: "Thiết bị", "Devices";
+    paired: "Đã ghép đôi", "Paired";
+    connect: "Kết nối", "Connect";
+    search_again: "Tìm lại", "Search again";
     tray_open: "Mở Earmate", "Open Earmate";
     tray_quit: "Thoát", "Quit";
     toast_meeting_title: "Đã bật Chế độ họp", "Meeting Mode is on";

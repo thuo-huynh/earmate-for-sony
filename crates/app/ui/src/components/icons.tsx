@@ -33,3 +33,12 @@ export const Close = (p: SVGProps<SVGSVGElement>) => (
 export const Logo = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base({ width: 14, height: 14, strokeWidth: 2.6, ...p })}><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><path d="M4 14h3v6H4zM17 14h3v6h-3z" /></svg>
 );
+export const More = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base({ width: 18, height: 18, ...p })}><circle cx="5" cy="12" r="1.3" fill="currentColor" /><circle cx="12" cy="12" r="1.3" fill="currentColor" /><circle cx="19" cy="12" r="1.3" fill="currentColor" /></svg>
+);
+export const Power = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base({ width: 18, height: 18, ...p })}><path d="M12 3v8" /><path d="M6.4 6.6a8 8 0 1 0 11.2 0" /></svg>
+);
+export const Refresh = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base({ width: 16, height: 16, ...p })}><path d="M20 12a8 8 0 1 1-2.4-5.7" /><path d="M20 4v5h-5" /></svg>
+);
