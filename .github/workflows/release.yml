@@ -31,16 +31,14 @@ jobs:
         run: cargo test --workspace
       - name: Build
         run: cargo build --release -p earmate --features custom-protocol
-      - name: Package zip
+      - name: Package exe
         shell: pwsh
         run: |
+          # The exe needs nothing beside it: the window's files are built in, and WebView2 comes with Windows.
           # On a pull request ref_name is "7/merge": keep it a single file name.
           $tag = "${{ github.ref_name }}" -replace '[\\/]', '-'
-          $out = "dist\Earmate-for-Sony"
-          New-Item -ItemType Directory -Force $out | Out-Null
-          Copy-Item target\release\earmate.exe "$out\Earmate.exe"
-          Copy-Item README.md, LICENSE $out
-          Compress-Archive -Path "$out\*" -DestinationPath "dist\Earmate-for-Sony-$tag-windows-x64.zip" -Force
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target\release\earmate.exe "dist\Earmate-for-Sony-$tag-windows-x64.exe"
       - name: Package MSIX (unsigned)
         continue-on-error: true
         shell: pwsh

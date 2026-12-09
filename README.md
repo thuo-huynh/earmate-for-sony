@@ -82,7 +82,7 @@ Meeting Mode only changes Windows settings. It never touches your headphones.
 ## Quick start
 
 1. **Pair** your headphones in Windows: *Settings → Bluetooth & devices → Add device*.
-2. **Download** [Earmate v0.3.0](https://github.com/thuo-huynh/earmate-for-sony/releases/tag/v0.3.0) (or the latest from [Releases](https://github.com/thuo-huynh/earmate-for-sony/releases)), unzip it and open `Earmate.exe`. It uses Microsoft Edge WebView2, which comes with Windows 10 and 11.
+2. **Download** the latest `Earmate-for-Sony-…-windows-x64.exe` from [Releases](https://github.com/thuo-huynh/earmate-for-sony/releases) and open it. There is nothing to unzip or install. (Up to v0.3.0 it came as a zip: unzip it and open `Earmate.exe`.) It uses Microsoft Edge WebView2, which comes with Windows 10 and 11.
 3. **Follow the 3-step welcome.** Earmate finds your headphones and asks if you want Meeting Mode.
 
 > Test builds are not signed yet. If Windows shows "Windows protected your PC", click **More info → Run anyway**. A signed Microsoft Store version is on the way.
