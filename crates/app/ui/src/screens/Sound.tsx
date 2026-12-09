@@ -14,11 +14,6 @@ const PRESETS: [EqPresetId, keyof T][] = [
   ["trebleBoost", "eq_treble"], ["speech", "eq_speech"], ["manual", "eq_manual"],
 ];
 
-export function presetLabel(t: T, id: EqPresetId | null) {
-  const key = PRESETS.find(([p]) => p === id)?.[1];
-  return key ? t[key] : "–";
-}
-
 const HEIGHT = 120;
 
 export function Equalizer({ device }: { device: Device }) {

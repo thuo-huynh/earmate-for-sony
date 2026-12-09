@@ -91,11 +91,11 @@ The battery number drawn on the tray icon: the lower of the two earbuds (or the 
 _Avoid_: Battery badge, tray percent
 
 **Essentials**:
-The three things on the home screen: sound mode, battery and Meeting Mode.
+The three things at the top of the page: sound mode, battery and Meeting Mode.
 _Avoid_: Basic mode, simple mode
 
 **More Settings**:
-Everything beyond Essentials (EQ, Capabilities, device info), one click away.
+Everything beyond Essentials (EQ, Capabilities, device info), further down the same page. The window has one scrolling page, no tabs.
 _Avoid_: Advanced mode, expert mode, pro
 
 **Welcome**:

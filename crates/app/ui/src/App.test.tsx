@@ -50,6 +50,7 @@ test("without headphones it explains what to do, shows the last error and can re
   const backend = start(s);
   expect(await screen.findByRole("heading", { name: "Can't find your headphones" })).toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent("Bluetooth is off");
+  expect(screen.getByText(/not on the list still work/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(backend.actions).toContainEqual({ type: "retry" });
 });
@@ -109,4 +110,20 @@ test("other paired headphones can be connected from the Devices card", async () 
   const backend = start(s);
   await userEvent.click(await screen.findByRole("button", { name: "Connect WH-1000XM5" }));
   expect(backend.actions).toContainEqual({ type: "connect", id: "xm5" });
+});
+
+test("a second pair of the same model still shows in the Devices card", async () => {
+  const s = demoSnapshot();
+  s.paired.push({ id: "other", name: "WF-C710N", connected: false });
+  const backend = start(s);
+  await userEvent.click(await screen.findByRole("button", { name: "Connect WF-C710N" }));
+  expect(backend.actions).toContainEqual({ type: "connect", id: "other" });
+});
+
+test("while headphones are connected, the Devices card shows switching progress and errors", async () => {
+  const s = { ...demoSnapshot(), status: "connecting" as const, connectingTo: "WH-1000XM5", lastError: "Couldn't connect" };
+  start(s);
+  const devices = (await screen.findByRole("heading", { name: "Devices" })).closest("[id=devices]") as HTMLElement;
+  expect(within(devices).getByText(/Connecting.*WH-1000XM5/)).toBeInTheDocument();
+  expect(within(devices).getByRole("status")).toHaveTextContent("Couldn't connect");
 });

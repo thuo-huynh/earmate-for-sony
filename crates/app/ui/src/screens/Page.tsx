@@ -61,7 +61,7 @@ function BatteryChip({ name, short, level }: { name: string; short: string; leve
   const pct = level.percent ?? 0;
   const color = level.charging ? "var(--warn)" : pct < 20 ? "#e5484d" : "var(--accent)";
   return (
-    <Chip label={`${name} ${level.percent ?? "?"}%${level.charging ? `, ${t.charging}` : ""}`}>
+    <Chip label={`${name} ${level.percent ?? "–"}%${level.charging ? `, ${t.charging}` : ""}`}>
       <span aria-hidden className="relative h-[9px] w-[18px] rounded-[3px] border border-current p-px text-muted">
         <span className="block h-full rounded-[1px]" style={{ width: `${pct}%`, background: color }} />
       </span>
@@ -79,7 +79,7 @@ function Hero({ device }: { device: Device }) {
   const t = useT();
   const b = device.battery;
   const levels: [string, string, Level | null][] = [
-    [t.headphones, "", b.single], [t.left, "L", b.left], [t.right, "R", b.right], [t.case, t.case, b.case],
+    [t.headphones, "", b.single], [t.left, t.left_short, b.left], [t.right, t.right_short, b.right], [t.case, t.case, b.case],
   ];
   const mode = modeName(t, device.soundMode);
   return (
@@ -105,17 +105,13 @@ function Hero({ device }: { device: Device }) {
   );
 }
 
-function NoHeadphones() {
+/** Searching or connecting right now, and the last thing that went wrong. */
+function Connection() {
   const t = useT();
-  const { s, act } = useApp();
+  const { s } = useApp();
   const busy = s.status === "connecting" || s.status === "searching";
-  const steps = [t.no_device_1, t.no_device_2, t.no_device_3];
   return (
-    <section className="flex flex-col items-center gap-3 pt-2 pb-2 text-center">
-      <span className="flex h-[150px] w-[150px] items-center justify-center rounded-full border border-line-2 bg-card/60 text-muted">
-        <Headphones width={64} height={64} strokeWidth={1.2} />
-      </span>
-      <h1 className="font-display text-[24px] font-bold tracking-tight">{t.no_device_title}</h1>
+    <>
       {busy && (
         <span aria-live="polite" className="inline-flex items-center gap-1.5 text-xs text-warn">
           <Dot className="animate-pulse" />
@@ -123,6 +119,21 @@ function NoHeadphones() {
         </span>
       )}
       {s.lastError && <p role="status" className="text-[13px] text-warn">{s.lastError}</p>}
+    </>
+  );
+}
+
+function NoHeadphones() {
+  const t = useT();
+  const { act } = useApp();
+  const steps = [t.no_device_1, t.no_device_2, t.no_device_3];
+  return (
+    <section className="flex flex-col items-center gap-3 pt-2 pb-2 text-center">
+      <span className="flex h-[150px] w-[150px] items-center justify-center rounded-full border border-line-2 bg-card/60 text-muted">
+        <Headphones width={64} height={64} strokeWidth={1.2} />
+      </span>
+      <h1 className="font-display text-[24px] font-bold tracking-tight">{t.no_device_title}</h1>
+      <Connection />
       <ol className="mt-1 flex w-full flex-col gap-2 text-left">
         {steps.map((text, i) => (
           <li key={i} className="flex items-center gap-3 rounded-[14px] border border-line bg-card px-4 py-3 text-[13px]">
@@ -131,6 +142,7 @@ function NoHeadphones() {
           </li>
         ))}
       </ol>
+      <p className="px-1 text-xs leading-relaxed text-muted">{t.no_device_note}</p>
       <div className="flex w-full gap-2">
         <Button variant="primary" className="flex-1" onClick={() => act({ type: "retry" })}>{t.retry}</Button>
         <Button className="flex-1" onClick={() => act({ type: "openWindowsSettings", page: "bluetooth" })}>{t.open_bluetooth}</Button>
@@ -360,7 +372,7 @@ function Devices() {
   const t = useT();
   const { s, act } = useApp();
   const d = s.device;
-  const others = s.paired.filter((p) => p.name !== d?.name);
+  const others = s.paired.filter((p) => !p.connected);
   const info = d
     ? ([d.firmware && [t.firmware, d.firmware], d.codec && [t.codec, d.codec], [t.protocol, d.protocol]].filter(Boolean) as [string, string][])
     : [];
@@ -375,6 +387,7 @@ function Devices() {
         </button>
       }
     >
+      {d && <Connection />}
       {d && (
         <>
           <div className={label}>{t.connected}</div>
