@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/themes.png" width="100%" alt="Earmate in dark and light">
+  <img src="docs/screenshots/themes.png" width="70%" alt="Earmate in dark and light">
 </p>
 
 ---
@@ -65,8 +65,9 @@ from turning your music down, and puts everything back when the call ends.
 | **Feel at home** | English and Tiếng Việt, light and dark, words next to every switch, works with the keyboard and Narrator. |
 
 <p align="center">
-  <img src="docs/screenshots/meeting-mode.png" width="49%" alt="Meeting Mode settings">
-  <img src="docs/screenshots/more-settings.png" width="49%" alt="Equalizer and more settings">
+  <img src="docs/screenshots/meeting-mode.png" width="32%" alt="Meeting Mode settings">
+  <img src="docs/screenshots/more-settings.png" width="32%" alt="Equalizer and more settings">
+  <img src="docs/screenshots/home-vietnamese.png" width="32%" alt="Earmate in Vietnamese">
 </p>
 
 ### How Meeting Mode works
@@ -81,7 +82,7 @@ Meeting Mode only changes Windows settings. It never touches your headphones.
 ## Quick start
 
 1. **Pair** your headphones in Windows: *Settings → Bluetooth & devices → Add device*.
-2. **Download** [Earmate v0.2.0](https://github.com/thuo-huynh/earmate-for-sony/releases/tag/v0.2.0) (or the latest from [Releases](https://github.com/thuo-huynh/earmate-for-sony/releases)), unzip it and open `Earmate.exe`. It uses Microsoft Edge WebView2, which comes with Windows 10 and 11.
+2. **Download** [Earmate v0.3.0](https://github.com/thuo-huynh/earmate-for-sony/releases/tag/v0.3.0) (or the latest from [Releases](https://github.com/thuo-huynh/earmate-for-sony/releases)), unzip it and open `Earmate.exe`. It uses Microsoft Edge WebView2, which comes with Windows 10 and 11.
 3. **Follow the 3-step welcome.** Earmate finds your headphones and asks if you want Meeting Mode.
 
 > Test builds are not signed yet. If Windows shows "Windows protected your PC", click **More info → Run anyway**. A signed Microsoft Store version is on the way.

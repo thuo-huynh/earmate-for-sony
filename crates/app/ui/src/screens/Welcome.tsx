@@ -30,7 +30,7 @@ export function Welcome() {
     <div className="flex h-full flex-col">
       <TitleBar />
       <main className="flex flex-1 items-center justify-center p-6">
-        <div className="flex w-[620px] flex-col gap-[22px]">
+        <div className="flex w-full max-w-[620px] flex-col gap-[22px]">
           <div className="flex items-center gap-2.5">
             {[1, 2, 3].map((i) => (
               <motion.span

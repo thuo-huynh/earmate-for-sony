@@ -30,6 +30,8 @@ strings! {
     left: "Tai trái", "Left";
     right: "Tai phải", "Right";
     case: "Hộp sạc", "Case";
+    left_short: "T", "L";
+    right_short: "P", "R";
     headphones: "Tai nghe", "Headphones";
     charging: "đang sạc", "charging";
     how_listen: "Bạn muốn nghe thế nào?", "How do you want to listen?";
@@ -39,10 +41,7 @@ strings! {
     ambient_desc: "Vẫn nghe được tiếng người nói và xe cộ", "Still hear people and traffic";
     off: "Tắt", "Off";
     off_desc: "Không xử lý âm thanh, tiết kiệm pin hơn", "No processing. Saves battery";
-    in_use: "✓ Đang dùng", "✓ In use";
     choose: "Chọn", "Choose";
-    less: "Ít", "Less";
-    more_word: "Nhiều", "More";
     voice_focus: "Ưu tiên giọng nói", "Focus on voices";
     meeting: "Chế độ họp", "Meeting Mode";
     meeting_desc: "Giữ nhạc to và rõ khi bạn họp online. Tự bật khi Zoom, Teams hay Meet dùng mic.",
@@ -53,8 +52,6 @@ strings! {
     meeting_waiting: "Đang chờ: sẽ tự bật khi có cuộc họp", "Waiting: turns on when a meeting starts";
     meeting_off: "Đang tắt", "Off";
     customize: "Tùy chỉnh", "Customize";
-    on_word: "Bật", "On";
-    off_word: "Tắt", "Off";
     auto_on: "Tự bật khi có app dùng mic", "Turn on when an app uses a mic";
     auto_on_desc: "Không cần nhớ bật tay trước mỗi cuộc họp", "No need to remember before each meeting";
     keep_volume: "Không giảm âm lượng nhạc", "Don't lower music volume";
@@ -66,8 +63,6 @@ strings! {
     meeting_apps: "Hoạt động với Zoom, Microsoft Teams, Google Meet, Discord và mọi app dùng mic.",
         "Works with Zoom, Microsoft Teams, Google Meet, Discord and any app that uses a mic.";
     sound_settings_fallback: "Không tắt được tự giảm âm lượng? Mở cài đặt Âm thanh", "Volume still drops? Open Sound settings";
-    more_settings: "Thêm tùy chỉnh", "More settings";
-    more_settings_desc: "EQ, DSEE, tự tắt và tính năng khác", "EQ, DSEE, auto power off and more";
     eq: "Chỉnh âm sắc", "Sound tone";
     eq_tech: "Equalizer", "Equalizer";
     eq_off: "Không chỉnh", "Flat";
@@ -91,7 +86,6 @@ strings! {
     apo_60: "Sau 1 giờ", "After 1 hour";
     apo_180: "Sau 3 giờ", "After 3 hours";
     apo_off_ear: "Khi tháo khỏi tai", "When taken off";
-    device_info: "Thông tin thiết bị", "Device info";
     firmware: "Firmware", "Firmware";
     codec: "Codec", "Codec";
     protocol: "Giao thức", "Protocol";
@@ -115,7 +109,6 @@ strings! {
     retry: "Thử lại", "Try again";
     no_device_note: "Earmate dùng được với tai nghe Sony đời mới. Model chưa có trong danh sách vẫn dùng được, app sẽ ghi \"thử nghiệm\".",
         "Earmate works with recent Sony headphones. Models not on the list still work and are marked \"experimental\".";
-    choose_device: "Chọn tai nghe", "Choose headphones";
     welcome_skip: "Bỏ qua", "Skip";
     welcome_continue: "Tiếp tục", "Continue";
     welcome_start: "Bắt đầu dùng", "Start";
@@ -132,21 +125,23 @@ strings! {
     welcome3_yes_sub: "Khuyên dùng", "Recommended";
     welcome3_no: "Không, để sau", "No, maybe later";
     welcome3_no_sub: "Bật lại bất cứ lúc nào", "Turn it on any time";
-    nav_home: "Trang chủ", "Home";
-    nav_sound: "Âm thanh", "Sound";
     switch_device: "Đổi tai nghe", "Switch headphones";
     reset: "Đặt lại", "Reset";
     sound_saved_on_device: "Thay đổi được lưu vào tai nghe", "Changes are saved to the headphones";
-    mic_label: "Micro", "Microphone";
-    music_label: "Nhạc", "Music";
-    music_kept: "Stereo, giữ nguyên âm lượng", "Stereo, full volume";
-    music_normal: "Windows xử lý như bình thường", "Windows handles it as usual";
     version: "Phiên bản", "Version";
     source_code: "Mã nguồn trên GitHub", "Source code on GitHub";
     show_welcome: "Xem lại phần giới thiệu", "Show the welcome again";
     minimize: "Thu nhỏ", "Minimize";
-    maximize: "Phóng to", "Maximize";
     close: "Đóng", "Close";
+    more_menu: "Thêm lựa chọn", "More options";
+    hide_to_tray: "Ẩn xuống khay", "Hide to tray";
+    listening: "Chế độ nghe", "Listening";
+    ambient_level: "Mức nghe xung quanh", "Surroundings level";
+    extras: "Tính năng khác", "More features";
+    devices: "Thiết bị", "Devices";
+    paired: "Đã ghép đôi", "Paired";
+    connect: "Kết nối", "Connect";
+    search_again: "Tìm lại", "Search again";
     tray_open: "Mở Earmate", "Open Earmate";
     tray_quit: "Thoát", "Quit";
     toast_meeting_title: "Đã bật Chế độ họp", "Meeting Mode is on";

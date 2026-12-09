@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { demoSnapshot, fakeBackend } from "./fake-backend";
@@ -10,7 +10,7 @@ const start = (s: Snapshot = demoSnapshot()) => {
   return backend;
 };
 
-test("home shows the headphones, battery and sound modes", async () => {
+test("the page shows the headphones, battery and sound modes", async () => {
   const backend = start();
   expect(await screen.findByRole("heading", { name: "WF-C710N" })).toBeInTheDocument();
   expect(screen.getByRole("img", { name: /Left 80%/ })).toBeInTheDocument();
@@ -19,10 +19,10 @@ test("home shows the headphones, battery and sound modes", async () => {
 
   await userEvent.click(within(modes).getByRole("radio", { name: /Hear surroundings/ }));
   expect(backend.actions).toContainEqual({ type: "soundMode", mode: { kind: "ambient", level: 10, voice: false } });
-  expect(await screen.findByRole("slider")).toBeInTheDocument();
+  expect(await screen.findByRole("slider", { name: "Surroundings level" })).toBeInTheDocument();
 });
 
-test("the Meeting Mode switch on home turns it off", async () => {
+test("the Meeting Mode switch turns it off", async () => {
   const backend = start();
   await userEvent.click(await screen.findByRole("switch", { name: "Meeting Mode" }));
   expect(backend.actions).toContainEqual({
@@ -31,9 +31,8 @@ test("the Meeting Mode switch on home turns it off", async () => {
   });
 });
 
-test("the Sound page changes the equalizer preset", async () => {
+test("the same page changes the equalizer preset", async () => {
   const backend = start();
-  await userEvent.click(await screen.findByRole("link", { name: "Sound" }));
   const presets = await screen.findByRole("radiogroup", { name: "Sound tone" });
   expect(within(presets).getByRole("radio", { name: "Bright" })).toHaveAttribute("aria-checked", "true");
   expect(screen.getByRole("slider", { name: "Low" })).toHaveAttribute("data-disabled");
@@ -51,6 +50,7 @@ test("without headphones it explains what to do, shows the last error and can re
   const backend = start(s);
   expect(await screen.findByRole("heading", { name: "Can't find your headphones" })).toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent("Bluetooth is off");
+  expect(screen.getByText(/not on the list still work/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(backend.actions).toContainEqual({ type: "retry" });
 });
@@ -72,14 +72,58 @@ test("the window speaks Vietnamese when the setting says so", async () => {
   const s = demoSnapshot();
   s.settings.language = "vi";
   start(s);
-  expect(await screen.findByText("Bạn muốn nghe thế nào?")).toBeInTheDocument();
+  expect(await screen.findByRole("radiogroup", { name: "Bạn muốn nghe thế nào?" })).toBeInTheDocument();
   expect(document.documentElement.lang).toBe("vi");
 });
 
 test("settings change the language", async () => {
   const backend = start();
-  await userEvent.click(await screen.findByRole("link", { name: "Settings" }));
-  await userEvent.click(screen.getByRole("radio", { name: "Tiếng Việt" }));
+  await userEvent.click(await screen.findByRole("radio", { name: "Tiếng Việt" }));
   expect(backend.actions.at(-1)).toMatchObject({ type: "preferences", language: "vi" });
   expect(await screen.findByRole("heading", { name: "Cài đặt" })).toBeInTheDocument();
+});
+
+test("one page, no tabs: the round buttons open the menu and close the window", async () => {
+  const backend = start();
+  expect(await screen.findByRole("heading", { name: "Devices" })).toBeInTheDocument();
+  expect(screen.queryByRole("link")).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "More options" }));
+  expect(screen.getByRole("menuitem", { name: "Settings" })).toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  const closed: string[] = [];
+  backend.window = (c) => void closed.push(c);
+  await userEvent.click(screen.getByRole("button", { name: "Hide to tray" }));
+  expect(closed).toEqual(["close"]);
+});
+
+test("Meeting Mode options open in place", async () => {
+  const backend = start();
+  await userEvent.click(await screen.findByRole("button", { name: "Customize" }));
+  await userEvent.click(screen.getByRole("switch", { name: "Don't lower music volume" }));
+  expect(backend.actions.at(-1)).toMatchObject({ type: "meeting", meeting: { keepVolume: false } });
+});
+
+test("other paired headphones can be connected from the Devices card", async () => {
+  const s = demoSnapshot();
+  s.paired.push({ id: "xm5", name: "WH-1000XM5", connected: false });
+  const backend = start(s);
+  await userEvent.click(await screen.findByRole("button", { name: "Connect WH-1000XM5" }));
+  expect(backend.actions).toContainEqual({ type: "connect", id: "xm5" });
+});
+
+test("a second pair of the same model still shows in the Devices card", async () => {
+  const s = demoSnapshot();
+  s.paired.push({ id: "other", name: "WF-C710N", connected: false });
+  const backend = start(s);
+  await userEvent.click(await screen.findByRole("button", { name: "Connect WF-C710N" }));
+  expect(backend.actions).toContainEqual({ type: "connect", id: "other" });
+});
+
+test("while headphones are connected, the Devices card shows switching progress and errors", async () => {
+  const s = { ...demoSnapshot(), status: "connecting" as const, connectingTo: "WH-1000XM5", lastError: "Couldn't connect" };
+  start(s);
+  const devices = (await screen.findByRole("heading", { name: "Devices" })).closest("[id=devices]") as HTMLElement;
+  expect(within(devices).getByText(/Connecting.*WH-1000XM5/)).toBeInTheDocument();
+  expect(within(devices).getByRole("status")).toHaveTextContent("Couldn't connect");
 });

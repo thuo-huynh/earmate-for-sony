@@ -1,90 +1,109 @@
-import { motion } from "motion/react";
-import type { ReactNode } from "react";
-import { Close, Gear, Headphones, Logo, Maximize, Minimize, Sliders, Video } from "../components/icons";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Logo, More, Power } from "../components/icons";
 import { useT } from "../lib/i18n";
 import { cn } from "../lib/cn";
-import { useApp, type View } from "../state";
-import { Home } from "./Home";
-import { Sound } from "./Sound";
-import { MeetingPage } from "./Meeting";
-import { SettingsPage } from "./Settings";
-import { NoDevice } from "./NoDevice";
+import { scrollToSection, useApp } from "../state";
+import { Page } from "./Page";
 
-export function TitleBar() {
+const SOURCE = "https://github.com/thuo-huynh/earmate-for-sony";
+const round =
+  "flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card/70 text-sub backdrop-blur transition-colors hover:border-line-2 hover:text-text";
+
+/** The "⋯" button: the few things that do not belong on the page itself. */
+function MoreMenu({ onWelcome }: { onWelcome(): void }) {
   const t = useT();
   const { backend } = useApp();
-  const btn = "flex h-11 w-12 items-center justify-center text-muted hover:bg-card-2 hover:text-text";
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const item = (label: string, run: () => void) => (
+    <button
+      role="menuitem"
+      key={label}
+      onClick={() => {
+        setOpen(false);
+        run();
+      }}
+      className="w-full rounded-[10px] px-3 py-2 text-left text-[13px] text-sub hover:bg-card-2 hover:text-text"
+    >
+      {label}
+    </button>
+  );
   return (
-    <header data-tauri-drag-region className="flex h-11 shrink-0 items-center justify-between border-b border-line pl-4">
-      <div data-tauri-drag-region className="flex items-center gap-2.5">
+    <div ref={box} className="relative">
+      <button aria-label={t.more_menu} aria-haspopup="menu" aria-expanded={open} className={round} onClick={() => setOpen(!open)}>
+        <More />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="menu"
+            aria-label={t.more_menu}
+            initial={{ opacity: 0, scale: 0.95, y: -4 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: -4 }}
+            transition={{ duration: 0.14 }}
+            className="absolute right-0 top-12 z-20 w-56 origin-top-right rounded-2xl border border-line-2 bg-card p-1.5 shadow-2xl"
+          >
+            {item(t.settings, () => scrollToSection("app"))}
+            {item(t.switch_device, () => scrollToSection("devices"))}
+            {item(t.minimize, () => backend.window("minimize"))}
+            <div className="my-1 h-px bg-line" />
+            {item(t.show_welcome, onWelcome)}
+            {item(t.source_code, () => backend.openUrl(SOURCE))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** The top of the window: drag it to move the window. Earmate's mark left, round buttons right. */
+export function TitleBar({ children }: { children?: ReactNode }) {
+  const t = useT();
+  const { s, backend } = useApp();
+  return (
+    <header data-tauri-drag-region className="flex h-16 shrink-0 items-center justify-between px-5">
+      <div data-tauri-drag-region className="flex items-center gap-2">
         <span className="flex h-[22px] w-[22px] items-center justify-center rounded-[7px] bg-accent text-on-accent"><Logo /></span>
-        <span className="font-display text-[15px] font-semibold">Earmate</span>
-        <span className="text-[13px] text-muted">for Sony</span>
+        <span data-tauri-drag-region className="font-display text-[15px] font-semibold">Earmate</span>
       </div>
-      <div className="flex">
-        <button aria-label={t.minimize} className={btn} onClick={() => backend.window("minimize")}><Minimize /></button>
-        <button aria-label={t.maximize} className={btn} onClick={() => backend.window("toggleMaximize")}><Maximize /></button>
-        <button aria-label={t.close} className={cn(btn, "hover:bg-[#c42b1c] hover:text-white")} onClick={() => backend.window("close")}><Close /></button>
+      <div className="flex gap-2">
+        {children}
+        <button
+          aria-label={s.settings.closeToTray ? t.hide_to_tray : t.close}
+          title={s.settings.closeToTray ? t.hide_to_tray : t.close}
+          className={cn(round, "hover:border-[#c42b1c] hover:bg-[#c42b1c] hover:text-white")}
+          onClick={() => backend.window("close")}
+        >
+          <Power />
+        </button>
       </div>
     </header>
   );
 }
 
-function NavLink({ to, view, label, icon }: { to: View; view: View; label: string; icon: ReactNode }) {
-  const { go } = useApp();
-  const here = to === view || (to === "home" && view === "devices");
+export function Shell({ onWelcome }: { onWelcome(): void }) {
   return (
-    <a
-      href={`#${to}`}
-      aria-current={here ? "page" : undefined}
-      onClick={(e) => {
-        e.preventDefault();
-        go(to);
-      }}
-      className={cn(
-        "relative flex w-14 flex-col items-center gap-1 rounded-xl py-2 text-center text-[11px] leading-tight font-medium text-muted hover:bg-card-2 hover:text-text",
-        here && "text-text",
-      )}
-    >
-      {here && <motion.span layoutId="nav" className="absolute inset-0 rounded-xl bg-card-2" transition={{ type: "spring", bounce: 0.2, duration: 0.4 }} />}
-      <span className={cn("relative", here && "text-accent-text")}>{icon}</span>
-      <span className="relative">{label}</span>
-    </a>
-  );
-}
-
-export function Shell({ view, onWelcome }: { view: View; onWelcome(): void }) {
-  const t = useT();
-  const { s } = useApp();
-  const needsDevice = view === "home" || view === "sound" || view === "devices";
-  let page: ReactNode;
-  if (view === "devices" || (needsDevice && !s.device)) page = <NoDevice choosing={view === "devices"} />;
-  else if (view === "home") page = <Home />;
-  else if (view === "sound") page = <Sound />;
-  else if (view === "meeting") page = <MeetingPage />;
-  else page = <SettingsPage onWelcome={onWelcome} />;
-
-  return (
-    <div className="flex h-full flex-col">
-      <TitleBar />
-      <div className="flex min-h-0 flex-1">
-        <nav aria-label="Earmate" className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 border-r border-line bg-rail py-4">
-          <NavLink to="home" view={view} label={t.nav_home} icon={<Headphones />} />
-          <NavLink to="sound" view={view} label={t.nav_sound} icon={<Sliders />} />
-          <NavLink to="meeting" view={view} label={t.meeting} icon={<Video />} />
-          <div className="flex-1" />
-          <NavLink to="settings" view={view} label={t.settings} icon={<Gear />} />
-        </nav>
-        <motion.main
-          key={view + (s.device ? "" : "-none")}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
-          className="min-w-0 flex-1 overflow-y-auto px-7 py-6"
-        >
-          {page}
-        </motion.main>
+    <div className="relative flex h-full flex-col">
+      <div aria-hidden className="glow pointer-events-none absolute inset-x-0 top-0 h-[420px]" />
+      <div className="relative z-10">
+        <TitleBar><MoreMenu onWelcome={onWelcome} /></TitleBar>
       </div>
+      <main className="relative min-h-0 flex-1 overflow-y-auto px-5 pb-8">
+        <Page />
+      </main>
     </div>
   );
 }
