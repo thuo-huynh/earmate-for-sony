@@ -250,12 +250,12 @@ test("settings turn the Widget on and move it to the taskbar", async () => {
   await userEvent.click(await screen.findByRole("switch", { name: "Battery widget" }));
   expect(backend.actions.at(-1)).toEqual({
     type: "widget",
-    widget: { enabled: true, placement: "desktop", compact: false, onTop: true },
+    widget: { enabled: true, placement: "desktop", compact: false, onTop: false },
   });
   await userEvent.click(await screen.findByRole("radio", { name: "Taskbar" }));
   expect(backend.actions.at(-1)).toEqual({
     type: "widget",
-    widget: { enabled: true, placement: "taskbar", compact: false, onTop: true },
+    widget: { enabled: true, placement: "taskbar", compact: false, onTop: false },
   });
 });
 

@@ -168,7 +168,10 @@ fn main() {
         .on_window_event(|window, event| {
             if window.label() == widget::LABEL {
                 match event {
-                    WindowEvent::Moved(p) => widget::moved(window.app_handle(), p.x, p.y),
+                    WindowEvent::Moved(p) => {
+                        let width = window.outer_size().map_or(0, |s| s.width as i32);
+                        widget::moved(window.app_handle(), width, p.x, p.y)
+                    }
                     // Alt+F4 on the Widget turns it off, like "Hide widget" in its menu.
                     WindowEvent::CloseRequested { api, .. } => {
                         api.prevent_close();

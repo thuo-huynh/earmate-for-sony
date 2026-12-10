@@ -63,7 +63,7 @@ pub fn start(handle: AppHandle) {
                         let w = &s.settings.widget;
                         if w.enabled && w.placement == "taskbar" && s.device.is_some() {
                             // Repaints, and so places again, when the taskbar comes or goes.
-                            set_taskbar_available(&handle, platform::taskbar_slot(1).is_some());
+                            set_taskbar_available(&handle, platform::taskbar_slot(1, 0).is_some());
                             if s.widget_form == Some("taskbar") {
                                 place(&handle, s);
                             }
@@ -88,8 +88,10 @@ fn place(handle: &AppHandle, s: &Snapshot) {
     let Some(w) = window(handle, s) else { return };
     if form == "taskbar" {
         let scale = w.scale_factor().unwrap_or(1.0);
-        match platform::taskbar_slot((TASKBAR_WIDTH * scale).round() as i32) {
+        let offset = handle.state::<App>().settings.lock().unwrap().widget.taskbar_offset;
+        match platform::taskbar_slot((TASKBAR_WIDTH * scale).round() as i32, offset) {
             Some(r) => {
+                let _ = w.set_always_on_bottom(false);
                 let _ = w.set_always_on_top(true);
                 let _ = w.set_size(PhysicalSize::new(r.width() as u32, r.height() as u32));
                 let _ = w.set_position(PhysicalPosition::new(r.left, r.top));
@@ -105,7 +107,10 @@ fn place(handle: &AppHandle, s: &Snapshot) {
         return;
     }
     let (width, height) = if form == "compact" { COMPACT } else { FULL };
-    let _ = w.set_always_on_top(s.settings.widget.on_top);
+    // On top of everything, or below every window, on the desktop like a desktop widget.
+    let on_top = s.settings.widget.on_top;
+    let _ = w.set_always_on_top(on_top);
+    let _ = w.set_always_on_bottom(!on_top);
     let _ = w.set_size(LogicalSize::new(width, height));
     let saved = handle.state::<App>().settings.lock().unwrap().widget.position;
     let position = saved.map(|(x, y)| PhysicalPosition::new(x, y)).or_else(|| top_right(&w, width));
@@ -159,18 +164,35 @@ fn set_taskbar_available(handle: &AppHandle, available: bool) {
     }
 }
 
-/// Remembers where the user dragged the Desktop Widget, saving once the drag settles.
-pub fn moved(handle: &AppHandle, x: i32, y: i32) {
-    if !matches!(*SHOWN.lock().unwrap(), Some("full" | "compact")) {
-        return;
-    }
+/// Remembers where the user dragged the Widget, saving once the drag settles. On the taskbar
+/// only the sideways distance counts; the Widget snaps back to the taskbar's height.
+pub fn moved(handle: &AppHandle, width: i32, x: i32, y: i32) {
+    let shown = *SHOWN.lock().unwrap();
     let app = handle.state::<App>();
     {
         let mut settings = app.settings.lock().unwrap();
-        if settings.widget.position == Some((x, y)) {
-            return;
+        match shown {
+            Some("full" | "compact") => {
+                if settings.widget.position == Some((x, y)) {
+                    return;
+                }
+                settings.widget.position = Some((x, y));
+            }
+            Some("taskbar") => {
+                let Some(home) = platform::taskbar_slot(width, 0) else { return };
+                let offset = (home.left - x).max(0);
+                // Our own placing lands where the offset already says.
+                if settings.widget.taskbar_offset == offset {
+                    return;
+                }
+                settings.widget.taskbar_offset = offset;
+                drop(settings);
+                if let Some(s) = app.snapshot() {
+                    update(&s);
+                }
+            }
+            _ => return,
         }
-        settings.widget.position = Some((x, y));
     }
     let n = MOVES.fetch_add(1, Ordering::SeqCst) + 1;
     let handle = handle.clone();

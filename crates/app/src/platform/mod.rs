@@ -57,7 +57,7 @@ mod other {
         false
     }
 
-    pub fn taskbar_slot(_width: i32) -> Option<earmate_core::widget::Rect> {
+    pub fn taskbar_slot(_width: i32, _offset: i32) -> Option<earmate_core::widget::Rect> {
         None
     }
 

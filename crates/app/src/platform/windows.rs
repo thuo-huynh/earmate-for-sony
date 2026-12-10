@@ -391,8 +391,9 @@ pub fn launched_at_startup() -> bool {
 // ---------- Taskbar Widget ----------
 
 /// Where the Taskbar Widget can sit, `width` physical pixels wide: on a bottom or top taskbar that
-/// is always shown, just left of the tray. `None` when there is no such place (ADR 0007).
-pub fn taskbar_slot(width: i32) -> Option<earmate_core::widget::Rect> {
+/// is always shown, `offset` pixels further left than just beside the tray. `None` when there is
+/// no such place (ADR 0007).
+pub fn taskbar_slot(width: i32, offset: i32) -> Option<earmate_core::widget::Rect> {
     use windows::core::w;
     use windows::Win32::Foundation::RECT;
     use windows::Win32::UI::Shell::{SHAppBarMessage, ABM_GETSTATE, ABS_AUTOHIDE, APPBARDATA};
@@ -412,7 +413,7 @@ pub fn taskbar_slot(width: i32) -> Option<earmate_core::widget::Rect> {
         let (mut t, mut n) = (RECT::default(), RECT::default());
         GetWindowRect(taskbar, &mut t).ok()?;
         GetWindowRect(tray, &mut n).ok()?;
-        earmate_core::widget::taskbar_slot(rect(t), rect(n), width, 4)
+        earmate_core::widget::taskbar_slot(rect(t), rect(n), width, 4, offset)
     }
 }
 
