@@ -682,7 +682,7 @@ checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 
 [[package]]
 name = "earmate"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "earmate-core",
  "ico",
@@ -698,7 +698,7 @@ dependencies = [
 
 [[package]]
 name = "earmate-core"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "earmate-protocol",
  "serde",
@@ -707,7 +707,7 @@ dependencies = [
 
 [[package]]
 name = "earmate-protocol"
-version = "0.4.0"
+version = "0.4.1"
 
 [[package]]
 name = "embed-resource"

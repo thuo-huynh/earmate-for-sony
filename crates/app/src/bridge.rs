@@ -325,7 +325,7 @@ fn widget_view(w: &WidgetSettings) -> WidgetView {
         }
         .to_owned(),
         compact: w.compact,
-        on_top: w.on_top,
+        on_top: w.keep_on_top,
     }
 }
 
@@ -444,7 +444,7 @@ pub fn apply(action: Action, settings: &mut Settings) -> Result<Effects, BadActi
             };
             settings.widget.enabled = w.enabled;
             settings.widget.compact = w.compact;
-            settings.widget.on_top = w.on_top;
+            settings.widget.keep_on_top = w.on_top;
             Effects { save: true, widget: true, ..Effects::default() }
         }
         Action::OpenWindow => Effects { show_window: true, ..Effects::default() },
@@ -632,7 +632,7 @@ mod tests {
             Some(Connected { name: "WH-1000XM5".into(), profile: None, state: DeviceState::new("WH-1000XM5", ProtocolVersion::V2) });
         let v = serde_json::to_value(snapshot(&sh, &s)).unwrap();
         assert_eq!(v["widgetForm"], "full");
-        assert_eq!(v["settings"]["widget"], json!({"enabled": true, "placement": "desktop", "compact": false, "onTop": true}));
+        assert_eq!(v["settings"]["widget"], json!({"enabled": true, "placement": "desktop", "compact": false, "onTop": false}));
 
         let fx = apply(
             action(json!({"type": "widget", "widget": {"enabled": true, "placement": "taskbar", "compact": true, "onTop": false}})),
@@ -640,7 +640,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(fx, Effects { save: true, widget: true, ..Effects::default() });
-        assert_eq!((s.widget.placement, s.widget.compact, s.widget.on_top), (Placement::Taskbar, true, false));
+        assert_eq!((s.widget.placement, s.widget.compact, s.widget.keep_on_top), (Placement::Taskbar, true, false));
         assert_eq!(snapshot(&sh, &s).widget_form, Some("taskbar"));
         sh.taskbar_available = false;
         assert_eq!(snapshot(&sh, &s).widget_form, Some("compact"), "falls back to the Desktop Widget");

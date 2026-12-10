@@ -92,6 +92,7 @@ export function Widget() {
   const form: WidgetForm | null = s.widgetForm;
   const d = s.device;
   const press = useRef<{ x: number; y: number } | null>(null);
+  const dragged = useRef(false);
   if (!form || !d) return null;
 
   const onTaskbar = form === "taskbar";
@@ -101,14 +102,18 @@ export function Widget() {
   const mode = modeName(d.soundMode, t);
   const details = [d.name, summary(all, t), mode, meetingText].filter(Boolean).join("\n");
 
-  // A drag starts once the mouse has moved a little, so a double-click still reaches the Widget.
+  // A drag starts once the mouse has moved a little, so a click or double-click still reaches the
+  // Widget. On the taskbar the app keeps only the sideways part of the drag.
   const down = (e: MouseEvent) => {
-    if (e.button === 0 && !onTaskbar && !(e.target as HTMLElement).closest("button")) press.current = { x: e.clientX, y: e.clientY };
+    dragged.current = false;
+    const onButton = !onTaskbar && (e.target as HTMLElement).closest("button");
+    if (e.button === 0 && !onButton) press.current = { x: e.clientX, y: e.clientY };
   };
   const move = (e: MouseEvent) => {
     const p = press.current;
     if (p && e.buttons === 1 && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 3) {
       press.current = null;
+      dragged.current = true;
       backend.dragWindow();
     }
   };
@@ -130,7 +135,7 @@ export function Widget() {
         {...handlers}
         title={details}
         aria-label={`${t.tray_open}. ${details}`}
-        onClick={() => act({ type: "openWindow" })}
+        onClick={() => !dragged.current && act({ type: "openWindow" })}
         className="flex h-full w-full items-center gap-2 border-l border-line-2 px-2 text-left text-text hover:bg-card/40"
       >
         <Headphones width={14} height={14} className="shrink-0 text-accent-text" />

@@ -46,7 +46,7 @@ export function demoSnapshot(): Snapshot {
       sendModelOnError: false,
       welcomed: true,
       meeting: { enabled: true, automatic: true, keepVolume: true, meetingMic: null },
-      widget: { enabled: false, placement: "desktop", compact: false, onTop: true },
+      widget: { enabled: false, placement: "desktop", compact: false, onTop: false },
     },
   };
 }
