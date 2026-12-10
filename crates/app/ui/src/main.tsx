@@ -14,6 +14,8 @@ function preview() {
     s.settings.widget = { enabled: true, placement: form === "taskbar" ? "taskbar" : "desktop", compact: form === "compact", onTop: true };
     s.widgetForm = form;
   }
+  if (q.has("welcome")) s.settings.welcomed = false;
+  if (q.has("design")) s.settings.theme = "dark";
   return s;
 }
 

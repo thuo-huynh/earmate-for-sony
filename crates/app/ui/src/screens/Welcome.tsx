@@ -1,6 +1,6 @@
 import * as R from "@radix-ui/react-radio-group";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "../components/ui/button";
 import { DevicePicture, Dot } from "../components/device";
 import { useT } from "../lib/i18n";
@@ -8,7 +8,8 @@ import { cn } from "../lib/cn";
 import { useApp } from "../state";
 import { MinimizeButton, TitleBar } from "./Shell";
 
-export function Welcome() {
+/** `aside`: the design prototypes put the headphones on a stage to the left of the steps. */
+export function Welcome({ aside }: { aside?: ReactNode } = {}) {
   const t = useT();
   const { s, act } = useApp();
   const [step, setStep] = useState(1);
@@ -28,8 +29,8 @@ export function Welcome() {
     </R.Item>
   );
 
-  return (
-    <div className="flex h-full flex-col">
+  const steps = (
+    <div className="flex h-full min-w-0 flex-1 flex-col">
       <TitleBar><MinimizeButton /></TitleBar>
       <main className="flex flex-1 items-center justify-center p-6">
         <div className="flex w-full max-w-[620px] flex-col gap-[22px]">
@@ -111,4 +112,5 @@ export function Welcome() {
       </main>
     </div>
   );
+  return aside ? <div className="flex h-full">{aside}{steps}</div> : steps;
 }

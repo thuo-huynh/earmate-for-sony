@@ -6,6 +6,7 @@ import { AppCtx } from "./state";
 import { Shell } from "./screens/Shell";
 import { Welcome } from "./screens/Welcome";
 import { Widget } from "./screens/Widget";
+import { DesignShell, DesignWelcome, designFromUrl } from "./screens/designs";
 
 function useDark(theme: Snapshot["settings"]["theme"]) {
   const query = useMemo(
@@ -55,12 +56,21 @@ export function App({ backend }: { backend: Backend }) {
   };
   const ctx = { s, act, backend };
   const welcoming = !s.settings.welcomed || welcomeAgain;
+  const design = designFromUrl();
 
   return (
     <MotionConfig reducedMotion="user">
       <I18n.Provider value={t}>
         <AppCtx.Provider value={ctx}>
-          {view === "widget" ? <Widget /> : welcoming ? <Welcome /> : <Shell onWelcome={() => setWelcomeAgain(true)} />}
+          {view === "widget" ? (
+            <Widget />
+          ) : design ? (
+            welcoming ? <DesignWelcome design={design} /> : <DesignShell design={design} onWelcome={() => setWelcomeAgain(true)} />
+          ) : welcoming ? (
+            <Welcome />
+          ) : (
+            <Shell onWelcome={() => setWelcomeAgain(true)} />
+          )}
         </AppCtx.Provider>
       </I18n.Provider>
     </MotionConfig>

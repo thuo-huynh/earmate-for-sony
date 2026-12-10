@@ -18,7 +18,7 @@ import { Equalizer } from "./Sound";
 
 const reveal = { initial: { height: 0, opacity: 0 }, animate: { height: "auto", opacity: 1 }, exit: { height: 0, opacity: 0 } };
 
-function Section({ id, title, aside, children, className }: { id?: string; title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
+export function Section({ id, title, aside, children, className }: { id?: string; title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <Card id={id} className={cn("flex scroll-mt-16 flex-col gap-3.5 rounded-[22px] px-5 py-[18px]", className)}>
       <div className="flex items-center justify-between gap-3">
@@ -30,7 +30,7 @@ function Section({ id, title, aside, children, className }: { id?: string; title
   );
 }
 
-function Row({ title, sub, children, last }: { title: ReactNode; sub?: string; children: ReactNode; last?: boolean }) {
+export function Row({ title, sub, children, last }: { title: ReactNode; sub?: string; children: ReactNode; last?: boolean }) {
   return (
     <div className={cn("flex items-center gap-4 py-3", !last && "border-b border-line")}>
       <div className="min-w-0 flex-1">
@@ -56,7 +56,7 @@ function Chip({ children, label }: { children: ReactNode; label?: string }) {
   );
 }
 
-function BatteryChip({ name, short, level }: { name: string; short: string; level: Level }) {
+export function BatteryChip({ name, short, level }: { name: string; short: string; level: Level }) {
   const t = useT();
   const pct = level.percent ?? 0;
   const color = level.charging ? "var(--warn)" : pct < 20 ? "#e5484d" : "var(--accent)";
@@ -70,7 +70,7 @@ function BatteryChip({ name, short, level }: { name: string; short: string; leve
   );
 }
 
-function modeName(t: ReturnType<typeof useT>, mode: SoundMode | null) {
+export function modeName(t: ReturnType<typeof useT>, mode: SoundMode | null) {
   if (!mode) return null;
   return mode.kind === "noiseCancelling" ? t.nc : mode.kind === "ambient" ? t.ambient : t.off;
 }
@@ -106,7 +106,7 @@ function Hero({ device }: { device: Device }) {
 }
 
 /** Searching or connecting right now, and the last thing that went wrong. */
-function Connection() {
+export function Connection() {
   const t = useT();
   const { s } = useApp();
   const busy = s.status === "connecting" || s.status === "searching";
@@ -123,7 +123,7 @@ function Connection() {
   );
 }
 
-function NoHeadphones() {
+export function NoHeadphones() {
   const t = useT();
   const { act } = useApp();
   const steps = [t.no_device_1, t.no_device_2, t.no_device_3];
@@ -153,7 +153,7 @@ function NoHeadphones() {
 
 // ---- Listening --------------------------------------------------------------------------
 
-function Listening({ device }: { device: Device }) {
+export function Listening({ device }: { device: Device }) {
   const t = useT();
   const { act } = useApp();
   const mode = device.soundMode;
@@ -248,7 +248,7 @@ function Listening({ device }: { device: Device }) {
 
 const NONE = "__windows";
 
-function MeetingSection() {
+export function MeetingSection() {
   const t = useT();
   const { s, act } = useApp();
   const [open, setOpen] = useState(false);
@@ -337,7 +337,7 @@ function MeetingSection() {
 
 // ---- More features ------------------------------------------------------------------------
 
-function Extras({ device: d }: { device: Device }) {
+export function Extras({ device: d }: { device: Device }) {
   const t = useT();
   const { act } = useApp();
   const powerOff: [PowerOffId, string][] = [
@@ -376,7 +376,7 @@ function Extras({ device: d }: { device: Device }) {
 
 // ---- Devices ------------------------------------------------------------------------------
 
-function Devices() {
+export function Devices() {
   const t = useT();
   const { s, act } = useApp();
   const d = s.device;
@@ -437,7 +437,7 @@ function Devices() {
 
 // ---- The app itself -----------------------------------------------------------------------
 
-function AppSettings() {
+export function AppSettings() {
   const t = useT();
   const { s, act } = useApp();
   const { welcomed: _w, meeting: _m, widget: _wd, ...prefs } = s.settings;
@@ -499,7 +499,7 @@ function WidgetSettings() {
   );
 }
 
-function Footer() {
+export function Footer() {
   const t = useT();
   const { backend } = useApp();
   const [version, setVersion] = useState("");

@@ -7,13 +7,13 @@ import { scrollToSection, useApp } from "../state";
 import { Page } from "./Page";
 
 const SOURCE = "https://github.com/thuo-huynh/earmate-for-sony";
-const round =
+export const round =
   "flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card/70 text-sub backdrop-blur transition-colors hover:border-line-2 hover:text-text";
 
 /** The "⋯" button: the few things that do not belong on the page itself. A WAI-ARIA menu:
  *  opening it focuses the first item, the arrow keys, Home and End move between items, and
  *  Escape or choosing an item gives focus back to the button. */
-function MoreMenu({ onWelcome }: { onWelcome(): void }) {
+export function MoreMenu({ onWelcome }: { onWelcome(): void }) {
   const t = useT();
   const { backend } = useApp();
   const [open, setOpen] = useState(false);
