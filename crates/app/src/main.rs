@@ -117,7 +117,7 @@ fn publish(handle: &AppHandle) {
     let app = handle.state::<App>();
     let Some(snapshot) = app.snapshot() else { return };
     tray::update(handle, &snapshot);
-    widget::update(handle, &snapshot);
+    widget::update(&snapshot);
     let _ = handle.emit("state", snapshot);
 }
 
@@ -158,7 +158,7 @@ fn main() {
             if let Err(e) = tray::create(&handle, lang) {
                 eprintln!("tray icon unavailable: {e}");
             }
-            widget::start_watch(handle.clone());
+            widget::start(handle.clone());
             if !minimized {
                 show_window(&handle);
             }
