@@ -150,6 +150,28 @@ strings! {
     search_again: "Tìm lại", "Search again";
     tray_open: "Mở Earmate", "Open Earmate";
     tray_quit: "Thoát", "Quit";
+    widget: "Widget pin", "Battery widget";
+    widget_desc: "Ô nhỏ hiện pin và chế độ nghe, tự ẩn khi chưa kết nối tai nghe", "A small box with battery and listening mode, hidden while headphones are off";
+    widget_where: "Hiện ở đâu", "Show it on";
+    widget_desktop: "Màn hình nền", "Desktop";
+    widget_taskbar: "Thanh tác vụ", "Taskbar";
+    widget_taskbar_fallback: "Không đặt được lên thanh tác vụ (đang ẩn hoặc nằm dọc), nên widget hiện trên màn hình nền.",
+        "The taskbar can't hold it right now (hidden or on the side), so the widget is on the desktop.";
+    widget_on_top: "Luôn nằm trên", "Always on top";
+    widget_compact: "Thu gọn", "Compact";
+    widget_hide: "Ẩn widget", "Hide widget";
+    widget_meeting_on: "Họp: đang chờ", "Meeting: ready";
+    widget_meeting_active: "Họp: đang họp", "Meeting: in a call";
+    widget_meeting_off: "Họp: tắt", "Meeting: off";
+    widget_change_mode: "Đổi chế độ nghe", "Change listening mode";
+    widget_hint: "Bấm đúp để thu gọn, chuột phải để thêm lựa chọn", "Double-click to resize, right-click for options";
+    welcome4_title: "Hiện pin tai nghe trên màn hình nền?", "Show headphone battery on the desktop?";
+    welcome4_body: "Một ô nhỏ cho biết pin và chế độ nghe mà không cần mở Earmate. Kéo đi đâu cũng được, đổi sang thanh tác vụ trong Cài đặt.",
+        "A small box shows battery and listening mode without opening Earmate. Drag it anywhere, or move it to the taskbar in Settings.";
+    welcome4_yes: "Có, hiện widget", "Yes, show the widget";
+    welcome4_yes_sub: "Bật hoặc tắt trong Cài đặt", "Turn it on or off in Settings";
+    welcome4_no: "Không cần", "No thanks";
+    welcome4_no_sub: "Bật lại bất cứ lúc nào", "Turn it on any time";
     toast_meeting_title: "Đã bật Chế độ họp", "Meeting Mode is on";
     toast_meeting_body: "Có app đang dùng mic. Nhạc vẫn giữ nguyên âm lượng.", "An app is using a mic. Music keeps its volume.";
     toast_battery_title: "Pin tai nghe yếu", "Headphone battery low";

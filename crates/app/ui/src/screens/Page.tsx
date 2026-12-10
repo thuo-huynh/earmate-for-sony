@@ -440,7 +440,7 @@ function Devices() {
 function AppSettings() {
   const t = useT();
   const { s, act } = useApp();
-  const { welcomed: _w, meeting: _m, ...prefs } = s.settings;
+  const { welcomed: _w, meeting: _m, widget: _wd, ...prefs } = s.settings;
   const set = (patch: Partial<Preferences>) => act({ type: "preferences", ...prefs, ...patch });
   const switches: [keyof Preferences, string][] = [
     ["startWithWindows", t.start_with_windows],
@@ -460,12 +460,42 @@ function AppSettings() {
         <Segmented label={t.appearance} value={prefs.theme} onChange={(theme) => set({ theme })}
           options={[{ value: "system", label: t.follow_windows }, { value: "light", label: t.light }, { value: "dark", label: t.dark }]} />
       </div>
+      <WidgetSettings />
       {switches.map(([key, label], i) => (
         <Row key={key} title={label} last={i === switches.length - 1}>
           <Switch aria-label={label} checked={prefs[key] as boolean} onCheckedChange={(v) => set({ [key]: v })} />
         </Row>
       ))}
     </Section>
+  );
+}
+
+function WidgetSettings() {
+  const t = useT();
+  const { s, act } = useApp();
+  const w = s.settings.widget;
+  const set = (patch: Partial<typeof w>) => act({ type: "widget", widget: { ...w, ...patch } });
+  const fellBack = w.enabled && w.placement === "taskbar" && s.widgetForm !== null && s.widgetForm !== "taskbar";
+  return (
+    <div className="flex flex-col gap-2 border-b border-line py-3">
+      <div className="flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="font-medium leading-snug">{t.widget}</div>
+          <div className="mt-0.5 text-xs leading-snug text-muted">{t.widget_desc}</div>
+        </div>
+        <Switch aria-label={t.widget} checked={w.enabled} onCheckedChange={(enabled) => set({ enabled })} />
+      </div>
+      <AnimatePresence initial={false}>
+        {w.enabled && (
+          <motion.div {...reveal} className="flex flex-col gap-2 overflow-hidden">
+            <span className="text-[13px] text-sub">{t.widget_where}</span>
+            <Segmented label={t.widget_where} value={w.placement} onChange={(placement) => set({ placement })}
+              options={[{ value: "desktop", label: t.widget_desktop }, { value: "taskbar", label: t.widget_taskbar }]} />
+            {fellBack && <p role="status" className="text-xs leading-snug text-warn">{t.widget_taskbar_fallback}</p>}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 

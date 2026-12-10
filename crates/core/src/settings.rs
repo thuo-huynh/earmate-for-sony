@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 use crate::meeting::{MeetingSettings, Saved};
+use crate::widget::WidgetSettings;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Language {
@@ -35,6 +36,7 @@ pub struct Settings {
     pub meeting_saved: Option<Saved>,
     /// The last Device the app connected to, by Bluetooth id.
     pub last_device: Option<String>,
+    pub widget: WidgetSettings,
 }
 
 impl Default for Settings {
@@ -51,6 +53,7 @@ impl Default for Settings {
             meeting: MeetingSettings::default(),
             meeting_saved: None,
             last_device: None,
+            widget: WidgetSettings::default(),
         }
     }
 }

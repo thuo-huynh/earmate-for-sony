@@ -61,7 +61,7 @@ from turning your music down, and puts everything back when the call ends.
 | **Shape the sound** | Pick a preset like *Bass boost* or *Vocal*, or draw your own with Clear Bass and 5 bands. |
 | **See your battery** | Left, right and the case, with a reminder before they run out. |
 | **Fine-tune** | DSEE, Speak-to-Chat, adaptive volume and auto power off, shown only if your model has them. |
-| **Stay in the flow** | A tray icon for quick switches, start with Windows, auto-connect to your headphones. |
+| **Stay in the flow** | A tray icon for quick switches, a battery widget on the desktop or taskbar, start with Windows, auto-connect to your headphones. |
 | **Feel at home** | English and Tiếng Việt, light and dark, words next to every switch, works with the keyboard and Narrator. |
 
 <p align="center">

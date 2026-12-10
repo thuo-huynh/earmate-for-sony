@@ -19,6 +19,9 @@ export const tauriBackend: Backend = {
   },
   openUrl: (url) => void invoke("open_url", { url }),
   version: getVersion,
+  view: () => (getCurrentWindow().label === "widget" ? "widget" : "main"),
+  dragWindow: () => void getCurrentWindow().startDragging(),
+  widgetMenu: () => void invoke("widget_menu"),
 };
 
 export const insideTauri = () => "__TAURI_INTERNALS__" in window;

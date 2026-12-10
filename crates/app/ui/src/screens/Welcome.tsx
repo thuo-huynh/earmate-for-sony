@@ -13,6 +13,8 @@ export function Welcome() {
   const { s, act } = useApp();
   const [step, setStep] = useState(1);
   const [meeting, setMeeting] = useState(s.settings.meeting.enabled ? "yes" : "no");
+  const [widget, setWidget] = useState(s.settings.widget.enabled ? "yes" : "no");
+  const last = 4;
   const choice = (value: string, title: string, sub: string) => (
     <R.Item
       value={value}
@@ -32,7 +34,7 @@ export function Welcome() {
       <main className="flex flex-1 items-center justify-center p-6">
         <div className="flex w-full max-w-[620px] flex-col gap-[22px]">
           <div className="flex items-center gap-2.5">
-            {[1, 2, 3].map((i) => (
+            {[1, 2, 3, 4].map((i) => (
               <motion.span
                 key={i}
                 aria-hidden
@@ -40,7 +42,7 @@ export function Welcome() {
                 className={cn("h-1.5 rounded-full", i <= step ? "bg-accent" : "bg-line-2")}
               />
             ))}
-            <span className="ml-2 text-xs text-muted">{t.step} {step}/3</span>
+            <span className="ml-2 text-xs text-muted">{t.step} {step}/{last}</span>
           </div>
           <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
             {step === 1 && (
@@ -81,17 +83,27 @@ export function Welcome() {
                 </R.Root>
               </div>
             )}
+            {step === 4 && (
+              <div className="flex flex-col gap-3.5">
+                <h1 className="font-display text-[32px] font-semibold">{t.welcome4_title}</h1>
+                <p className="text-sm leading-relaxed text-sub">{t.welcome4_body}</p>
+                <R.Root aria-label={t.welcome4_title} value={widget} onValueChange={setWidget} className="grid grid-cols-2 gap-3">
+                  {choice("yes", t.welcome4_yes, t.welcome4_yes_sub)}
+                  {choice("no", t.welcome4_no, t.welcome4_no_sub)}
+                </R.Root>
+              </div>
+            )}
           </motion.div>
           <div className="mt-2.5 flex items-center justify-between">
-            <button className="text-sm text-muted hover:text-text" onClick={() => act({ type: "finishWelcome", meeting: null })}>
+            <button className="text-sm text-muted hover:text-text" onClick={() => act({ type: "finishWelcome", meeting: null, widget: null })}>
               {t.welcome_skip}
             </button>
             <div className="flex gap-2.5">
               {step > 1 && <Button onClick={() => setStep(step - 1)}>{t.back}</Button>}
-              {step < 3 ? (
+              {step < last ? (
                 <Button variant="primary" onClick={() => setStep(step + 1)}>{t.welcome_continue}</Button>
               ) : (
-                <Button variant="primary" onClick={() => act({ type: "finishWelcome", meeting: meeting === "yes" })}>{t.welcome_start}</Button>
+                <Button variant="primary" onClick={() => act({ type: "finishWelcome", meeting: meeting === "yes", widget: widget === "yes" })}>{t.welcome_start}</Button>
               )}
             </div>
           </div>

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { demoSnapshot, fakeBackend } from "./fake-backend";
 import type { Snapshot } from "./bridge";
+import { tone } from "./screens/Widget";
 
 const start = (s: Snapshot = demoSnapshot()) => {
   const backend = fakeBackend(s);
@@ -63,8 +64,12 @@ test("first run walks through Welcome and records the Meeting Mode answer", asyn
   await userEvent.click(screen.getByRole("button", { name: "Continue" }));
   await userEvent.click(screen.getByRole("button", { name: "Continue" }));
   await userEvent.click(screen.getByRole("radio", { name: /No, maybe later/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+  // The last step offers the Widget.
+  expect(screen.getByRole("heading", { name: "Show headphone battery on the desktop?" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("radio", { name: /Yes, show the widget/ }));
   await userEvent.click(screen.getByRole("button", { name: "Start" }));
-  expect(backend.actions).toContainEqual({ type: "finishWelcome", meeting: false });
+  expect(backend.actions).toContainEqual({ type: "finishWelcome", meeting: false, widget: true });
   expect(await screen.findByRole("heading", { name: "WF-C710N" })).toBeInTheDocument();
 });
 
@@ -183,4 +188,81 @@ test("while a meeting is on, Meeting Mode says music stays stereo at full volume
   const s = { ...demoSnapshot(), meetingActive: true };
   start(s);
   expect(await screen.findByText("Music: Stereo, full volume")).toBeInTheDocument();
+});
+
+// ---- The Widget ---------------------------------------------------------------------------
+
+const widgetWindow = (form: "full" | "compact" | "taskbar" | null, patch: Partial<Snapshot> = {}) => {
+  const s: Snapshot = { ...demoSnapshot(), widgetForm: form, ...patch };
+  s.settings.widget = { enabled: true, placement: form === "taskbar" ? "taskbar" : "desktop", compact: form === "compact", onTop: true };
+  const backend = fakeBackend(s);
+  const menu = vi.fn();
+  render(<App backend={{ ...backend, view: () => "widget", widgetMenu: menu }} />);
+  return { backend, menu };
+};
+
+test("the desktop Widget shows battery and changes sound mode and Meeting Mode", async () => {
+  const { backend } = widgetWindow("full");
+  expect(await screen.findByRole("img", { name: "Left 80% · Right 75% · Case 40% (charging)" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Change listening mode: Block noise" }));
+  expect(backend.actions).toContainEqual({ type: "soundMode", mode: { kind: "ambient", level: 10, voice: false } });
+  await userEvent.click(screen.getByRole("button", { name: "Meeting: ready" }));
+  expect(backend.actions).toContainEqual({
+    type: "meeting",
+    meeting: { enabled: false, automatic: true, keepVolume: true, meetingMic: null },
+  });
+});
+
+test("double-clicking the Widget makes it compact, and right-clicking opens its menu", async () => {
+  const { backend, menu } = widgetWindow("full");
+  await userEvent.dblClick(await screen.findByText("WF-C710N"));
+  expect(backend.actions.at(-1)).toEqual({
+    type: "widget",
+    widget: { enabled: true, placement: "desktop", compact: true, onTop: true },
+  });
+  // The compact Widget keeps only the earbuds.
+  expect(await screen.findByRole("img", { name: "Left 80% · Right 75%" })).toBeInTheDocument();
+  await userEvent.pointer({ keys: "[MouseRight]", target: screen.getByRole("img", { name: "Left 80% · Right 75%" }) });
+  expect(menu).toHaveBeenCalled();
+});
+
+test("the taskbar Widget shows two rows and opens the window", async () => {
+  const { backend } = widgetWindow("taskbar");
+  const button = await screen.findByRole("button", { name: /Open Earmate/ });
+  expect(within(button).getByRole("img", { name: "Left 80% · Right 75%" })).toBeInTheDocument();
+  expect(button).toHaveAttribute("title", expect.stringContaining("Case 40% (charging)"));
+  await userEvent.click(button);
+  expect(backend.actions).toContainEqual({ type: "openWindow" });
+});
+
+test("the Widget draws nothing while it is hidden", async () => {
+  widgetWindow(null);
+  await waitFor(() => expect(document.documentElement).toHaveClass("widget-view"));
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
+});
+
+test("bars turn orange below 50% and red below 20%", () => {
+  expect([tone(50), tone(49), tone(20), tone(19)]).toEqual(["ok", "warn", "warn", "bad"]);
+});
+
+test("settings turn the Widget on and move it to the taskbar", async () => {
+  const backend = start();
+  await userEvent.click(await screen.findByRole("switch", { name: "Battery widget" }));
+  expect(backend.actions.at(-1)).toEqual({
+    type: "widget",
+    widget: { enabled: true, placement: "desktop", compact: false, onTop: true },
+  });
+  await userEvent.click(await screen.findByRole("radio", { name: "Taskbar" }));
+  expect(backend.actions.at(-1)).toEqual({
+    type: "widget",
+    widget: { enabled: true, placement: "taskbar", compact: false, onTop: true },
+  });
+});
+
+test("settings say when the taskbar can't hold the Widget", async () => {
+  const s = demoSnapshot();
+  s.settings.widget = { enabled: true, placement: "taskbar", compact: false, onTop: true };
+  s.widgetForm = "full";
+  start(s);
+  expect(await screen.findByText(/the widget is on the desktop/)).toBeInTheDocument();
 });
