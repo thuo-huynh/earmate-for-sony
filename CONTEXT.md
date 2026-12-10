@@ -94,6 +94,18 @@ _Avoid_: Logo (in code, except the title bar's `Logo`), favicon
 The battery number drawn on the tray icon: the lower of the two earbuds (or the single level), never the case.
 _Avoid_: Battery badge, tray percent
 
+**Widget**:
+A small always-visible view of the Device's battery, sound mode and Meeting Mode, outside the main window. It sits either on the desktop (the default) or on the taskbar, hides while no Device is connected, and is offered at the end of Welcome.
+_Avoid_: Overlay, mini window, gadget
+
+**Desktop Widget**:
+The Widget as a borderless box the user drags anywhere on the desktop. It has a full size (left, right and case battery, sound mode, Meeting Mode) and a compact size (left and right only), and can stay on top of other windows or not.
+_Avoid_: Floating window, HUD
+
+**Taskbar Widget**:
+The Widget as two rows (left and right battery) drawn on the taskbar next to the tray, the way monitoring tools do. Hovering shows the case battery and modes; clicking opens the window.
+_Avoid_: Deskband, tray widget
+
 **Essentials**:
 The three things at the top of the page: sound mode, battery and Meeting Mode.
 _Avoid_: Basic mode, simple mode
