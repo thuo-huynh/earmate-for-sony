@@ -31,6 +31,8 @@ pub struct Settings {
     /// Whether the Welcome flow has been finished or skipped.
     pub welcomed: bool,
     pub meeting: MeetingSettings,
+    /// Keep the Device's own mic off, except while the Hold-to-talk key is held.
+    pub hold_to_talk: bool,
     /// Windows settings to restore if the app quit during a meeting.
     pub meeting_saved: Option<Saved>,
     /// The last Device the app connected to, by Bluetooth id.
@@ -49,6 +51,7 @@ impl Default for Settings {
             send_model_on_error: false,
             welcomed: false,
             meeting: MeetingSettings::default(),
+            hold_to_talk: false,
             meeting_saved: None,
             last_device: None,
         }

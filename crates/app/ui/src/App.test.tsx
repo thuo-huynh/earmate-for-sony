@@ -111,6 +111,14 @@ test("the headphones' own mic can be turned off from Meeting Mode", async () => 
   expect(backend.actions.at(-1)).toEqual({ type: "headsetMic", on: false });
 });
 
+test("hold-to-talk takes over the headphones' mic switch", async () => {
+  const backend = start();
+  await userEvent.click(await screen.findByRole("button", { name: "Customize" }));
+  await userEvent.click(screen.getByRole("switch", { name: "Hold Ctrl + ` to talk" }));
+  expect(backend.actions.at(-1)).toEqual({ type: "holdToTalk", on: true });
+  expect(screen.queryByRole("switch", { name: "Use the headphones' mic" })).toBeNull();
+});
+
 test("other paired headphones can be connected from the Devices card", async () => {
   const s = demoSnapshot();
   s.paired.push({ id: "xm5", name: "WH-1000XM5", connected: false });

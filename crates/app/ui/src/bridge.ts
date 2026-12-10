@@ -52,7 +52,7 @@ export type Snapshot = {
   headsetMic: boolean | null;
   meetingActive: boolean;
   lastError: string | null;
-  settings: Preferences & { welcomed: boolean; meeting: Meeting };
+  settings: Preferences & { welcomed: boolean; meeting: Meeting; holdToTalk: boolean };
 };
 
 export type Action =
@@ -66,6 +66,7 @@ export type Action =
   | { type: "connect"; id: string }
   | { type: "retry" }
   | { type: "headsetMic"; on: boolean }
+  | { type: "holdToTalk"; on: boolean }
   | { type: "meeting"; meeting: Meeting }
   | ({ type: "preferences" } & Preferences)
   | { type: "finishWelcome"; meeting: boolean | null }

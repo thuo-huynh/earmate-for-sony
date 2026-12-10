@@ -45,6 +45,7 @@ export function demoSnapshot(): Snapshot {
       sendModelOnError: false,
       welcomed: true,
       meeting: { enabled: true, automatic: true, keepVolume: true, meetingMic: null },
+      holdToTalk: false,
     },
   };
 }
@@ -63,6 +64,7 @@ export function reduce(s: Snapshot, a: Action): Snapshot {
     case "adaptiveVolume": return withDevice({ adaptiveVolume: a.on });
     case "autoPowerOff": return withDevice({ autoPowerOff: a.value });
     case "headsetMic": return { ...s, headsetMic: a.on };
+    case "holdToTalk": return { ...s, headsetMic: !a.on, settings: { ...s.settings, holdToTalk: a.on } };
     case "meeting": return { ...s, settings: { ...s.settings, meeting: a.meeting } };
     case "preferences": {
       const { type: _type, ...prefs } = a;

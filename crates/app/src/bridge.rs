@@ -115,6 +115,7 @@ pub struct SettingsView {
     pub send_model_on_error: bool,
     pub welcomed: bool,
     pub meeting: MeetingView,
+    pub hold_to_talk: bool,
 }
 
 /// A request from the window.
@@ -150,6 +151,9 @@ pub enum Action {
     HeadsetMic {
         on: bool,
     },
+    HoldToTalk {
+        on: bool,
+    },
     Meeting {
         meeting: MeetingView,
     },
@@ -181,6 +185,7 @@ pub struct Effects {
     pub open_uri: Option<&'static str>,
     pub language: Option<Language>,
     pub headset_mic: Option<bool>,
+    pub hold_to_talk: Option<bool>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -283,6 +288,7 @@ fn settings_view(s: &Settings) -> SettingsView {
         send_model_on_error: s.send_model_on_error,
         welcomed: s.welcomed,
         meeting: MeetingView { enabled: m.enabled, automatic: m.automatic, keep_volume: m.keep_volume, meeting_mic: m.meeting_mic.clone() },
+        hold_to_talk: s.hold_to_talk,
     }
 }
 
@@ -342,6 +348,10 @@ pub fn apply(action: Action, settings: &mut Settings) -> Result<Effects, BadActi
         Action::Connect { id } => Effects { cmd: Some(Cmd::Connect(id)), ..Effects::default() },
         Action::Retry => Effects { cmd: Some(Cmd::Retry), ..Effects::default() },
         Action::HeadsetMic { on } => Effects { headset_mic: Some(on), ..Effects::default() },
+        Action::HoldToTalk { on } => {
+            settings.hold_to_talk = on;
+            Effects { save: true, hold_to_talk: Some(on), ..Effects::default() }
+        }
         Action::Meeting { meeting: m } => {
             settings.meeting =
                 MeetingSettings { enabled: m.enabled, automatic: m.automatic, keep_volume: m.keep_volume, meeting_mic: m.meeting_mic };
@@ -565,5 +575,14 @@ mod tests {
         let fx = apply(action(json!({"type": "headsetMic", "on": false})), &mut s).unwrap();
         assert_eq!(fx, Effects { headset_mic: Some(false), ..Effects::default() });
         assert_eq!(s, Settings::default());
+    }
+
+    #[test]
+    fn hold_to_talk_is_saved_and_applied() {
+        let mut s = Settings::default();
+        let fx = apply(action(json!({"type": "holdToTalk", "on": true})), &mut s).unwrap();
+        assert!(s.hold_to_talk && fx.save);
+        assert_eq!(fx.hold_to_talk, Some(true));
+        assert!(settings_view(&s).hold_to_talk);
     }
 }

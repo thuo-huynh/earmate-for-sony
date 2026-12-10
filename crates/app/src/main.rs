@@ -91,6 +91,9 @@ pub fn apply(handle: &AppHandle, action: Action) -> Result<(), String> {
             }
         }
     }
+    if let Some(on) = effects.hold_to_talk {
+        set_hold_to_talk(handle, on);
+    }
     if let Some(lang) = effects.language {
         tray::set_language(handle, lang);
     }
@@ -124,9 +127,30 @@ pub fn show_window(handle: &AppHandle) {
     }
 }
 
+/// The Hold-to-talk key. shortcut: fixed key, make it a setting if anyone asks for another.
+const TALK_KEY: &str = "Ctrl+Backquote";
+
+/// Turns Hold-to-talk on or off: the key is registered and the Device's mic is off between presses.
+fn set_hold_to_talk(handle: &AppHandle, on: bool) {
+    use tauri_plugin_global_shortcut::GlobalShortcutExt;
+    let shortcuts = handle.global_shortcut();
+    let registered = if on { shortcuts.register(TALK_KEY) } else { shortcuts.unregister(TALK_KEY) };
+    if let Err(e) = registered {
+        eprintln!("hold-to-talk key: {e}");
+    }
+    let _ = platform::set_headset_mic(!on);
+    if let Some(h) = handle.state::<App>().handles.get() {
+        h.shared.lock().unwrap().headset_mic = platform::headset_mic_on();
+    }
+}
+
 pub fn quit(handle: &AppHandle) {
     let app = handle.state::<App>();
     worker::end_meeting(&app.settings, &app.settings_path);
+    // Never leave the Device's mic blocked once Earmate is gone.
+    if app.settings.lock().unwrap().hold_to_talk {
+        let _ = platform::set_headset_mic(true);
+    }
     handle.exit(0);
 }
 
@@ -141,6 +165,18 @@ fn main() {
     worker::end_meeting(&settings, &path);
 
     tauri::Builder::default()
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|handle, _shortcut, event| {
+                    let pressed = event.state() == tauri_plugin_global_shortcut::ShortcutState::Pressed;
+                    let _ = platform::set_headset_mic(pressed);
+                    if let Some(h) = handle.state::<App>().handles.get() {
+                        h.shared.lock().unwrap().headset_mic = Some(pressed);
+                    }
+                    publish(handle);
+                })
+                .build(),
+        )
         .manage(App { settings, settings_path: path, handles: OnceLock::new() })
         .invoke_handler(tauri::generate_handler![state, act, open_url])
         .setup(move |tauri_app| {
@@ -152,6 +188,9 @@ fn main() {
             let lang = app.settings.lock().unwrap().language;
             if let Err(e) = tray::create(&handle, lang) {
                 eprintln!("tray icon unavailable: {e}");
+            }
+            if app.settings.lock().unwrap().hold_to_talk {
+                set_hold_to_talk(&handle, true);
             }
             if !minimized {
                 show_window(&handle);

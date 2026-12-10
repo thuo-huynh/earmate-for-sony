@@ -63,6 +63,9 @@ strings! {
     meeting_mic_desc: "Dùng mic khác để tai nghe giữ được âm thanh stereo", "Use another mic so the headphones stay in stereo";
     mic_unchanged: "Để Windows tự chọn", "Let Windows choose";
     headset_mic_on: "Dùng mic của tai nghe", "Use the headphones' mic";
+    hold_to_talk: "Giữ Ctrl + ` để nói", "Hold Ctrl + ` to talk";
+    hold_to_talk_desc: "Mic tai nghe chỉ bật khi giữ phím, thả ra nhạc về stereo. Mỗi lần chuyển mất khoảng 1–2 giây",
+        "The headphones' mic is on only while you hold the keys; let go and music is stereo again. Each switch takes about 1–2 seconds";
     headset_mic_on_desc: "Tắt để nhạc luôn stereo, nhưng app họp sẽ không nghe được bạn qua tai nghe",
         "Turn off to keep music in stereo; meeting apps then can't hear you through the headphones";
     headset_mic_warn: "(nhạc sẽ nhỏ và rè)", "(music gets quiet and muffled)";

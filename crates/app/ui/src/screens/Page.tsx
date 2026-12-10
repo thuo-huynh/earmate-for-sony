@@ -303,6 +303,11 @@ function MeetingSection() {
                 <Switch aria-label={t.keep_volume} checked={m.keepVolume} onCheckedChange={(keepVolume) => set({ keepVolume })} />
               </Row>
               {s.headsetMic !== null && (
+                <Row title={t.hold_to_talk} sub={t.hold_to_talk_desc}>
+                  <Switch aria-label={t.hold_to_talk} checked={s.settings.holdToTalk} onCheckedChange={(on) => act({ type: "holdToTalk", on })} />
+                </Row>
+              )}
+              {s.headsetMic !== null && !s.settings.holdToTalk && (
                 <Row title={t.headset_mic_on} sub={t.headset_mic_on_desc}>
                   <Switch aria-label={t.headset_mic_on} checked={s.headsetMic} onCheckedChange={(on) => act({ type: "headsetMic", on })} />
                 </Row>
