@@ -32,6 +32,10 @@ export type Device = {
 
 export type Meeting = { enabled: boolean; automatic: boolean; keepVolume: boolean; meetingMic: string | null };
 
+export type WidgetSettings = { enabled: boolean; placement: "desktop" | "taskbar"; compact: boolean; onTop: boolean };
+/** How the Widget shows right now; null while hidden. */
+export type WidgetForm = "full" | "compact" | "taskbar";
+
 export type Preferences = {
   language: "vi" | "en";
   theme: "system" | "light" | "dark";
@@ -52,7 +56,8 @@ export type Snapshot = {
   headsetMic: boolean | null;
   meetingActive: boolean;
   lastError: string | null;
-  settings: Preferences & { welcomed: boolean; meeting: Meeting };
+  widgetForm: WidgetForm | null;
+  settings: Preferences & { welcomed: boolean; meeting: Meeting; widget: WidgetSettings };
 };
 
 export type Action =
@@ -68,7 +73,9 @@ export type Action =
   | { type: "headsetMic"; on: boolean }
   | { type: "meeting"; meeting: Meeting }
   | ({ type: "preferences" } & Preferences)
-  | { type: "finishWelcome"; meeting: boolean | null }
+  | { type: "finishWelcome"; meeting: boolean | null; widget: boolean | null }
+  | { type: "widget"; widget: WidgetSettings }
+  | { type: "openWindow" }
   | { type: "openWindowsSettings"; page: "bluetooth" | "sound" };
 
 export type Strings = Record<string, string>;
@@ -82,4 +89,10 @@ export interface Backend {
   window(command: "minimize" | "toggleMaximize" | "close"): void;
   openUrl(url: string): void;
   version(): Promise<string>;
+  /** Which window this is: the main window or the Widget. */
+  view(): "main" | "widget";
+  /** Moves the Widget with the mouse, until the button is let go. */
+  dragWindow(): void;
+  /** Opens the Widget's right-click menu. */
+  widgetMenu(): void;
 }

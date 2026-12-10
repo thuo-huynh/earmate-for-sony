@@ -8,6 +8,7 @@ use earmate_core::meeting::{suggest_meeting_mic, MeetingSettings};
 use earmate_core::profile::{self, FormFactor};
 use earmate_core::protocol::{AutoPowerOff, Codec, EqBands, EqPreset, Level, ProtocolVersion, SoundMode};
 use earmate_core::settings::{Language, Settings, Theme};
+use earmate_core::widget::{self, Form, Placement, WidgetSettings};
 
 use crate::worker::{Cmd, Connected, Shared, Status};
 
@@ -24,6 +25,8 @@ pub struct Snapshot {
     pub headset_mic: Option<bool>,
     pub meeting_active: bool,
     pub last_error: Option<String>,
+    /// How the Widget shows right now: `full`, `compact` or `taskbar`; `None` while hidden.
+    pub widget_form: Option<&'static str>,
     pub settings: SettingsView,
 }
 
@@ -101,6 +104,16 @@ pub struct MeetingView {
     pub meeting_mic: Option<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WidgetView {
+    pub enabled: bool,
+    /// `desktop` or `taskbar`.
+    pub placement: String,
+    pub compact: bool,
+    pub on_top: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SettingsView {
@@ -115,6 +128,7 @@ pub struct SettingsView {
     pub send_model_on_error: bool,
     pub welcomed: bool,
     pub meeting: MeetingView,
+    pub widget: WidgetView,
 }
 
 /// A request from the window.
@@ -165,7 +179,14 @@ pub enum Action {
     },
     FinishWelcome {
         meeting: Option<bool>,
+        /// Whether to show the Widget, from Welcome's last step.
+        widget: Option<bool>,
     },
+    Widget {
+        widget: WidgetView,
+    },
+    /// Shows the main window, from the Widget.
+    OpenWindow,
     /// `bluetooth` or `sound`: opens that page of Windows Settings.
     OpenWindowsSettings {
         page: String,
@@ -181,6 +202,9 @@ pub struct Effects {
     pub open_uri: Option<&'static str>,
     pub language: Option<Language>,
     pub headset_mic: Option<bool>,
+    /// The Widget's settings changed: show, hide or move it.
+    pub widget: bool,
+    pub show_window: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -222,6 +246,11 @@ pub fn snapshot(shared: &Shared, settings: &Settings) -> Snapshot {
         headset_mic: shared.headset_mic,
         meeting_active: shared.meeting_active,
         last_error: shared.last_error.clone(),
+        widget_form: widget::form(&settings.widget, shared.device.is_some(), shared.taskbar_available).map(|f| match f {
+            Form::Full => "full",
+            Form::Compact => "compact",
+            Form::Taskbar => "taskbar",
+        }),
         settings: settings_view(settings),
     }
 }
@@ -283,6 +312,20 @@ fn settings_view(s: &Settings) -> SettingsView {
         send_model_on_error: s.send_model_on_error,
         welcomed: s.welcomed,
         meeting: MeetingView { enabled: m.enabled, automatic: m.automatic, keep_volume: m.keep_volume, meeting_mic: m.meeting_mic.clone() },
+        widget: widget_view(&s.widget),
+    }
+}
+
+fn widget_view(w: &WidgetSettings) -> WidgetView {
+    WidgetView {
+        enabled: w.enabled,
+        placement: match w.placement {
+            Placement::Desktop => "desktop",
+            Placement::Taskbar => "taskbar",
+        }
+        .to_owned(),
+        compact: w.compact,
+        on_top: w.on_top,
     }
 }
 
@@ -383,13 +426,28 @@ pub fn apply(action: Action, settings: &mut Settings) -> Result<Effects, BadActi
             settings.send_model_on_error = send_model_on_error;
             fx
         }
-        Action::FinishWelcome { meeting } => {
+        Action::FinishWelcome { meeting, widget } => {
             settings.welcomed = true;
             if let Some(on) = meeting {
                 settings.meeting.enabled = on;
             }
-            Effects { save: true, start_with_windows: Some(settings.start_with_windows), ..Effects::default() }
+            if let Some(on) = widget {
+                settings.widget.enabled = on;
+            }
+            Effects { save: true, start_with_windows: Some(settings.start_with_windows), widget: true, ..Effects::default() }
         }
+        Action::Widget { widget: w } => {
+            settings.widget.placement = match w.placement.as_str() {
+                "desktop" => Placement::Desktop,
+                "taskbar" => Placement::Taskbar,
+                other => return Err(BadAction(other.to_owned())),
+            };
+            settings.widget.enabled = w.enabled;
+            settings.widget.compact = w.compact;
+            settings.widget.on_top = w.on_top;
+            Effects { save: true, widget: true, ..Effects::default() }
+        }
+        Action::OpenWindow => Effects { show_window: true, ..Effects::default() },
         Action::OpenWindowsSettings { page } => Effects {
             open_uri: Some(match page.as_str() {
                 "bluetooth" => "ms-settings:bluetooth",
@@ -419,6 +477,7 @@ mod tests {
             headset_mic: None,
             meeting_active: false,
             last_error: None,
+            taskbar_available: true,
         }
     }
 
@@ -557,6 +616,38 @@ mod tests {
         let fx = apply(action(json!({"type": "openWindowsSettings", "page": "bluetooth"})), &mut s).unwrap();
         assert_eq!(fx.open_uri, Some("ms-settings:bluetooth"));
         assert!(apply(action(json!({"type": "connect", "id": "x"})), &mut s).unwrap().cmd == Some(Cmd::Connect("x".into())));
+    }
+
+    #[test]
+    fn the_widget_shows_only_when_turned_on_and_connected() {
+        let mut s = Settings::default();
+        let mut sh = shared();
+        assert_eq!(snapshot(&sh, &s).widget_form, None, "off for new users");
+
+        let fx = apply(action(json!({"type": "finishWelcome", "meeting": null, "widget": true})), &mut s).unwrap();
+        assert!(s.widget.enabled && fx.widget && fx.save);
+        assert_eq!(snapshot(&sh, &s).widget_form, None, "hidden while no Device is connected");
+
+        sh.device =
+            Some(Connected { name: "WH-1000XM5".into(), profile: None, state: DeviceState::new("WH-1000XM5", ProtocolVersion::V2) });
+        let v = serde_json::to_value(snapshot(&sh, &s)).unwrap();
+        assert_eq!(v["widgetForm"], "full");
+        assert_eq!(v["settings"]["widget"], json!({"enabled": true, "placement": "desktop", "compact": false, "onTop": true}));
+
+        let fx = apply(
+            action(json!({"type": "widget", "widget": {"enabled": true, "placement": "taskbar", "compact": true, "onTop": false}})),
+            &mut s,
+        )
+        .unwrap();
+        assert_eq!(fx, Effects { save: true, widget: true, ..Effects::default() });
+        assert_eq!((s.widget.placement, s.widget.compact, s.widget.on_top), (Placement::Taskbar, true, false));
+        assert_eq!(snapshot(&sh, &s).widget_form, Some("taskbar"));
+        sh.taskbar_available = false;
+        assert_eq!(snapshot(&sh, &s).widget_form, Some("compact"), "falls back to the Desktop Widget");
+
+        let bad = json!({"type": "widget", "widget": {"enabled": true, "placement": "wall", "compact": false, "onTop": true}});
+        assert_eq!(apply(action(bad), &mut s), Err(BadAction("wall".into())));
+        assert_eq!(apply(action(json!({"type": "openWindow"})), &mut s).unwrap(), Effects { show_window: true, ..Effects::default() });
     }
 
     #[test]

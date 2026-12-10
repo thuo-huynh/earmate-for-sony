@@ -10,6 +10,7 @@ mod i18n;
 mod icon;
 mod platform;
 mod tray;
+mod widget;
 mod worker;
 
 use std::path::PathBuf;
@@ -91,6 +92,9 @@ pub fn apply(handle: &AppHandle, action: Action) -> Result<(), String> {
             }
         }
     }
+    if effects.show_window {
+        show_window(handle);
+    }
     if let Some(lang) = effects.language {
         tray::set_language(handle, lang);
     }
@@ -108,11 +112,12 @@ fn open_url(url: String) -> Result<(), String> {
     Ok(())
 }
 
-/// Sends the current state to the window and the tray.
+/// Sends the current state to the window, the Widget and the tray.
 fn publish(handle: &AppHandle) {
     let app = handle.state::<App>();
     let Some(snapshot) = app.snapshot() else { return };
     tray::update(handle, &snapshot);
+    widget::update(handle, &snapshot);
     let _ = handle.emit("state", snapshot);
 }
 
@@ -142,7 +147,7 @@ fn main() {
 
     tauri::Builder::default()
         .manage(App { settings, settings_path: path, handles: OnceLock::new() })
-        .invoke_handler(tauri::generate_handler![state, act, open_url])
+        .invoke_handler(tauri::generate_handler![state, act, open_url, widget::widget_menu])
         .setup(move |tauri_app| {
             let handle = tauri_app.handle().clone();
             let app = handle.state::<App>();
@@ -153,6 +158,7 @@ fn main() {
             if let Err(e) = tray::create(&handle, lang) {
                 eprintln!("tray icon unavailable: {e}");
             }
+            widget::start_watch(handle.clone());
             if !minimized {
                 show_window(&handle);
             }
@@ -160,6 +166,21 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if window.label() == widget::LABEL {
+                match event {
+                    WindowEvent::Moved(p) => widget::moved(window.app_handle(), p.x, p.y),
+                    // Alt+F4 on the Widget turns it off, like "Hide widget" in its menu.
+                    WindowEvent::CloseRequested { api, .. } => {
+                        api.prevent_close();
+                        if let Some(s) = window.state::<App>().snapshot() {
+                            let widget = bridge::WidgetView { enabled: false, ..s.settings.widget };
+                            let _ = apply(window.app_handle(), Action::Widget { widget });
+                        }
+                    }
+                    _ => {}
+                }
+                return;
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let app = window.state::<App>();
                 if app.settings.lock().unwrap().close_to_tray {

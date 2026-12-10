@@ -5,6 +5,7 @@ import { I18n, table } from "./lib/i18n";
 import { AppCtx } from "./state";
 import { Shell } from "./screens/Shell";
 import { Welcome } from "./screens/Welcome";
+import { Widget } from "./screens/Widget";
 
 function useDark(theme: Snapshot["settings"]["theme"]) {
   const query = useMemo(
@@ -40,10 +41,12 @@ export function App({ backend }: { backend: Backend }) {
   const lang = s?.settings.language ?? "vi";
   const t = useMemo(() => table(lang), [lang]);
   const dark = useDark(s?.settings.theme ?? "system");
+  const view = backend.view();
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.classList.toggle("dark", dark);
-  }, [lang, dark]);
+    document.documentElement.classList.toggle("widget-view", view === "widget");
+  }, [lang, dark, view]);
 
   if (!s) return null;
   const act = (a: Action) => {
@@ -57,7 +60,7 @@ export function App({ backend }: { backend: Backend }) {
     <MotionConfig reducedMotion="user">
       <I18n.Provider value={t}>
         <AppCtx.Provider value={ctx}>
-          {welcoming ? <Welcome /> : <Shell onWelcome={() => setWelcomeAgain(true)} />}
+          {view === "widget" ? <Widget /> : welcoming ? <Welcome /> : <Shell onWelcome={() => setWelcomeAgain(true)} />}
         </AppCtx.Provider>
       </I18n.Provider>
     </MotionConfig>

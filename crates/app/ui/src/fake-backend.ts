@@ -35,6 +35,7 @@ export function demoSnapshot(): Snapshot {
     headsetMic: true,
     meetingActive: false,
     lastError: null,
+    widgetForm: null,
     settings: {
       language: "en",
       theme: "system",
@@ -45,8 +46,16 @@ export function demoSnapshot(): Snapshot {
       sendModelOnError: false,
       welcomed: true,
       meeting: { enabled: true, automatic: true, keepVolume: true, meetingMic: null },
+      widget: { enabled: false, placement: "desktop", compact: false, onTop: true },
     },
   };
+}
+
+/** Works out how the Widget shows, as the app does (`widget::form` in Rust); the preview has a taskbar. */
+function withWidget(s: Snapshot): Snapshot {
+  const w = s.settings.widget;
+  const widgetForm = !w.enabled || !s.device ? null : w.placement === "taskbar" ? "taskbar" : w.compact ? "compact" : "full";
+  return { ...s, widgetForm };
 }
 
 /** Applies an action to a snapshot the way the app would, so the preview feels real. */
@@ -69,14 +78,16 @@ export function reduce(s: Snapshot, a: Action): Snapshot {
       return { ...s, settings: { ...s.settings, ...prefs } };
     }
     case "finishWelcome":
-      return {
+      return withWidget({
         ...s,
         settings: {
           ...s.settings,
           welcomed: true,
           meeting: { ...s.settings.meeting, enabled: a.meeting ?? s.settings.meeting.enabled },
+          widget: { ...s.settings.widget, enabled: a.widget ?? s.settings.widget.enabled },
         },
-      };
+      });
+    case "widget": return withWidget({ ...s, settings: { ...s.settings, widget: a.widget } });
     default: return s;
   }
 }
@@ -106,5 +117,9 @@ export function fakeBackend(initial: Snapshot = demoSnapshot()): FakeBackend {
     window: () => {},
     openUrl: (url) => void window.open(url, "_blank"),
     version: async () => "preview",
+    // `npm run dev` shows the Widget at /?widget (add &taskbar or &compact for those forms).
+    view: () => (new URLSearchParams(window.location.search).has("widget") ? "widget" : "main"),
+    dragWindow: () => {},
+    widgetMenu: () => {},
   };
 }

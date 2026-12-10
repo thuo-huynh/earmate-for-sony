@@ -387,3 +387,37 @@ pub fn launched_at_startup() -> bool {
         .and_then(|args| args.Kind())
         .is_ok_and(|kind| kind == ActivationKind::StartupTask)
 }
+
+// ---------- Taskbar Widget ----------
+
+/// Where the Taskbar Widget can sit, `width` physical pixels wide: on a bottom or top taskbar that
+/// is always shown, just left of the tray. `None` when there is no such place (ADR 0007).
+pub fn taskbar_slot(width: i32) -> Option<earmate_core::widget::Rect> {
+    use windows::core::w;
+    use windows::Win32::Foundation::RECT;
+    use windows::Win32::UI::Shell::{SHAppBarMessage, ABM_GETSTATE, ABS_AUTOHIDE, APPBARDATA};
+    use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, FindWindowW, GetWindowRect, IsWindowVisible};
+
+    let rect = |r: RECT| earmate_core::widget::Rect { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    unsafe {
+        let mut bar = APPBARDATA { cbSize: std::mem::size_of::<APPBARDATA>() as u32, ..Default::default() };
+        if SHAppBarMessage(ABM_GETSTATE, &mut bar) as u32 & ABS_AUTOHIDE != 0 {
+            return None;
+        }
+        let taskbar = FindWindowW(w!("Shell_TrayWnd"), PCWSTR::null()).ok()?;
+        if !IsWindowVisible(taskbar).as_bool() {
+            return None;
+        }
+        let tray = FindWindowExW(Some(taskbar), None, w!("TrayNotifyWnd"), PCWSTR::null()).ok()?;
+        let (mut t, mut n) = (RECT::default(), RECT::default());
+        GetWindowRect(taskbar, &mut t).ok()?;
+        GetWindowRect(tray, &mut n).ok()?;
+        earmate_core::widget::taskbar_slot(rect(t), rect(n), width, 4)
+    }
+}
+
+/// Whether a full-screen game, video or presentation is running, when the Taskbar Widget hides.
+pub fn fullscreen_app_running() -> bool {
+    use windows::Win32::UI::Shell::{SHQueryUserNotificationState, QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN};
+    matches!(unsafe { SHQueryUserNotificationState() }, Ok(s) if s == QUNS_BUSY || s == QUNS_RUNNING_D3D_FULL_SCREEN || s == QUNS_PRESENTATION_MODE)
+}

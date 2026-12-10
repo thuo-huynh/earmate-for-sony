@@ -38,6 +38,8 @@ pub struct Shared {
     pub headset_mic: Option<bool>,
     pub meeting_active: bool,
     pub last_error: Option<String>,
+    /// Whether the Taskbar Widget can be placed; set by the app's widget code.
+    pub taskbar_available: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -65,6 +67,7 @@ pub fn start(settings: SettingsRef, settings_path: PathBuf, demo: bool, repaint:
         headset_mic: None,
         meeting_active: false,
         last_error: None,
+        taskbar_available: true,
     }));
     let (tx, rx) = mpsc::channel();
     {

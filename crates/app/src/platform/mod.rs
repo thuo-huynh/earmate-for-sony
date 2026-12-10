@@ -57,6 +57,14 @@ mod other {
         false
     }
 
+    pub fn taskbar_slot(_width: i32) -> Option<earmate_core::widget::Rect> {
+        None
+    }
+
+    pub fn fullscreen_app_running() -> bool {
+        false
+    }
+
     pub fn notify(title: &str, body: &str) {
         eprintln!("[notification] {title}: {body}");
     }
